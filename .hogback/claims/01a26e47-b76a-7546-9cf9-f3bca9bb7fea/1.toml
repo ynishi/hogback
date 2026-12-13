@@ -1,0 +1,12 @@
+id = "01a26e47-b76a-7546-9cf9-f3bca9bb7fea"
+version = 1
+at = "2026-12-13T07:22:03.499Z"
+state = "current"
+title = "What does not work is found here first, and fixed"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+classifications = [
+    "area=use",
+    "kind=aim",
+]
+grounds = ["01a26e47-a8b2-7221-8dd2-8cfa4955b475"]
+body = "The command is made usable by using it on this project: each friction is recorded, becomes an issue, and is fixed."

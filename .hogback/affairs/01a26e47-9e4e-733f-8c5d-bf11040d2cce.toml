@@ -1,0 +1,12 @@
+id = "01a26e47-9e4e-733f-8c5d-bf11040d2cce"
+at = "2026-12-13T07:21:57.070Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e13-746f-ac53-20d82a7e1ea3",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+body = "The command was used for the first time outside its tests: the ledger of this project was written with it, thirty-eight commands in a row, and every one exited 0 on the first run. The checks reported a sound ledger within its schema."
+
+[[sources]]
+kind = "commit"
+target = "f1aa5b6"

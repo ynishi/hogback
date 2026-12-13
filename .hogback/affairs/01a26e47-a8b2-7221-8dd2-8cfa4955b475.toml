@@ -1,0 +1,13 @@
+id = "01a26e47-a8b2-7221-8dd2-8cfa4955b475"
+at = "2026-12-13T07:21:59.730Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+refs = ["01a26e47-9e4e-733f-8c5d-bf11040d2cce"]
+body = "Two newcomers who knew nothing of the project tried the command on copies of the ledger, using only its help and its error messages. The reader answered seven questions about the project from the ledger alone: its aim, its state, what was replaced and why, what was dropped, and what a decision stands on. The writer recorded an affair, wrote a claim on it, replaced a claim with a reason, was refused by the schema, renamed a subject and gave the old name up, and opened and closed a period. Nothing in the model stood in their way. The friction was in the command: the help does not say what an affair file or a claim file holds, so the form of a classification took four attempts, and a refusal by the schema does not list the values that are allowed. Both are issues of the repository."
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues"

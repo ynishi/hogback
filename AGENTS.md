@@ -11,6 +11,9 @@
   `.whyshelf/ledger/`). A change goes through them in the order
   [BOOKS.md](BOOKS.md#the-books) gives, and who approves is
   [there](BOOKS.md#approval); the implementing agent never does.
+- The project keeps its own ledger in `.hogback/` with the command it builds.
+  Read `cargo run -q -p hogback -- brief` when you start, and write to it as
+  [CONTRIBUTING.md](CONTRIBUTING.md#the-projects-own-ledger) says.
 - Documentation lives in RustDoc only (`cargo doc`), with no `docs/`
   directory: concepts, design, flow diagrams, configuration and file formats,
   command usage and known limits are in the crate and module docs. Code

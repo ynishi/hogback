@@ -164,6 +164,55 @@ in the commit message.
 A decision that outlives a single change is written in the doc of the code it
 constrains, with the measurement that settled it.
 
+## The project's own ledger
+
+This repository keeps its own ledger with the command it builds, in
+`.hogback/`. It is the first user of hogback: what does not work here is found
+here first.
+
+Run the command from the tree, so that the ledger is always written by the
+code beside it:
+
+```bash
+cargo run -q -p hogback -- brief
+```
+
+What goes where:
+
+- **The books** (`books/`) say why the code is as it is: a finding, what is
+  required, what was decided and how it is checked, per change.
+- **The ledger** (`.hogback/`) says where the project is heading, where it
+  stands, what it decided about itself, and what happened on the way. A claim
+  may point at a book, a commit or a file; it does not repeat them.
+
+When to write:
+
+- **An affair** when something happened that a later reader needs and that no
+  commit or book already says: a plan changed, a review or a trial came back,
+  a decision about the project was taken, something was tried and dropped.
+  Give it the commit, file or URL where it can be checked.
+- **A claim** when the project now says something that should hold beyond the
+  day: an aim, where it stands, a decision. It stands on the affairs that led
+  to it. Classify it as the schema asks (`hogback schema show`).
+- **A period** for a stretch of work that is marked off: a milestone, a trial,
+  an investigation. Name the periods when writing an affair, and close a
+  period when the work ends.
+
+When the project changes its mind, the claim is replaced with a reason
+(`hogback claim replace`), not reworded to say the opposite; a claim that
+stops holding with nothing in its place is retired with a reason. The affair
+that made the difference is written first, so that the new claim stands on it.
+A statement of where the project stands is replaced when that changes, at the
+latest when a milestone ends.
+
+Before a commit that touches `.hogback/`, `hogback check` and
+`hogback schema check` exit 0. Ledger files are committed with the change they
+belong to, and never edited by hand: a record is not changed, and a mistake is
+said by a new record.
+
+Friction met while keeping the ledger is not worked around: it becomes an
+issue, and the affair that records the trial names it.
+
 ## Preferred commit format
 
 ```text

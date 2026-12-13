@@ -1,0 +1,19 @@
+id = "01a26e47-af6c-7465-a710-eb6f6e007351"
+version = 1
+at = "2026-12-13T07:22:01.452Z"
+state = "current"
+title = "This repository keeps its own ledger"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+classifications = [
+    "area=use",
+    "kind=decision",
+]
+grounds = [
+    "01a26e47-9e4e-733f-8c5d-bf11040d2cce",
+    "01a26e47-a8b2-7221-8dd2-8cfa4955b475",
+]
+body = "The project is the first user of hogback. Where it is heading, where it stands, what it decided about itself and what happened on the way are kept in `.hogback/` with the command built from the tree. The books say why the code is as it is; the ledger does not repeat them. Friction met while keeping it becomes an issue."
+
+[[pointers]]
+kind = "file"
+target = "CONTRIBUTING.md"
