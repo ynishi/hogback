@@ -33,11 +33,11 @@
 use std::io;
 use std::path::PathBuf;
 
-use hogback_core::app::{StoreError, UseCaseError};
+use hogback_core::app::{InSchemaError, StoreError, UseCaseError};
 use hogback_core::domain::{
     ClaimError, PeriodId, PointerError, TextError, TimeError, VersionError,
 };
-use hogback_core::infra::LedgerError;
+use hogback_core::infra::{LedgerError, SchemaFileError};
 
 /// Why the command refused or failed.
 #[derive(Debug, thiserror::Error)]
@@ -154,6 +154,20 @@ pub enum CliError {
         /// The file.
         path: PathBuf,
     },
+    /// The schema of the ledger does not allow what the command carries.
+    /// Nothing was written.
+    #[error("{0}")]
+    Schema(String),
+    /// The schema file could not be read or written, or does not make a
+    /// schema.
+    #[error(transparent)]
+    SchemaFile(#[from] SchemaFileError),
+    /// The command needs a schema and the ledger has none.
+    #[error(
+        "the ledger has no schema: give it one with `hogback schema project` or `hogback schema \
+         set --file <path>`"
+    )]
+    NoSchema,
     /// The result could not be written.
     #[error("could not write the result: {0}")]
     Output(#[source] io::Error),
@@ -165,5 +179,14 @@ pub enum CliError {
 impl From<UseCaseError> for CliError {
     fn from(error: UseCaseError) -> CliError {
         CliError::UseCase(Box::new(error))
+    }
+}
+
+impl From<InSchemaError> for CliError {
+    fn from(error: InSchemaError) -> CliError {
+        match error {
+            InSchemaError::UseCase(error) => CliError::from(error),
+            refused @ InSchemaError::Refused { .. } => CliError::Schema(refused.to_string()),
+        }
     }
 }

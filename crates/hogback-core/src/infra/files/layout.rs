@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 /// The file that marks a directory as a ledger.
 pub(crate) const MARKER: &str = "hogback.toml";
 
+/// The file that holds the schema of a ledger, when it has one.
+pub(crate) const SCHEMA: &str = "schema.toml";
+
 /// The format this version writes and reads.
 pub(crate) const FORMAT: i64 = 1;
 

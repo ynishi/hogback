@@ -4,7 +4,8 @@
 use std::path::Path;
 
 use hogback_core::app::{
-    ChangeClaim, ClaimChange, Replace, change_claim, replace_claim, write_claim,
+    ChangeClaim, ClaimChange, Replace, change_claim_in_schema as change_claim,
+    replace_claim_in_schema as replace_claim, write_claim_in_schema as write_claim,
 };
 use hogback_core::domain::{Claim, ClaimId, Version};
 use hogback_core::infra::{SystemClock, UuidIds};

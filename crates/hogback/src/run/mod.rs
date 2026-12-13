@@ -21,6 +21,7 @@
 mod affair;
 mod claim;
 mod period;
+mod schema;
 mod subject;
 
 use std::path::Path;
@@ -29,7 +30,7 @@ use hogback_core::app::{Book, Filter, check_ledger, read_book};
 use hogback_core::domain::Version;
 use hogback_core::infra::FileLedger;
 
-use crate::cli::{Cli, Command, Expect, FilterArgs};
+use crate::cli::{Cli, Command, Expect, FilterArgs, SchemaCommand};
 use crate::error::CliError;
 use crate::input;
 use crate::resolve;
@@ -62,6 +63,9 @@ pub fn run(cli: &Cli) -> Result<Outcome, CliError> {
         Command::Period(command) => with_ledger(dir, |at| period::run(at, command)),
         Command::Affair(command) => with_ledger(dir, |at| affair::run(at, command)),
         Command::Claim(command) => with_ledger(dir, |at| claim::run(at, command)),
+        Command::Brief => with_ledger(dir, schema::brief),
+        Command::Schema(SchemaCommand::Check) => schema::check(dir),
+        Command::Schema(command) => with_ledger(dir, |at| schema::run(at, command)),
     }
 }
 

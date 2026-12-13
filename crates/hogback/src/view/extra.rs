@@ -1,0 +1,272 @@
+//! The views of the schema and the brief.
+
+use serde::Serialize;
+
+use hogback_core::app::SchemaReport;
+use hogback_core::domain::{Allowed, Brief, Ledger, Schema};
+
+use super::{ClaimRow, PeriodRow, Render, Text};
+
+/// A period open now, with the wider periods it lies within.
+#[derive(Debug, Serialize)]
+struct OpenView {
+    period: PeriodRow,
+    within: Vec<PeriodRow>,
+}
+
+/// One section of the brief.
+#[derive(Debug, Serialize)]
+struct SectionView {
+    title: String,
+    claims: Vec<ClaimRow>,
+    left_out: usize,
+}
+
+/// What a reader who enters a ledger is given first.
+#[derive(Debug, Serialize)]
+pub struct BriefView {
+    schema: String,
+    open_periods: Vec<OpenView>,
+    sections: Vec<SectionView>,
+    shown: usize,
+    elsewhere: usize,
+}
+
+impl BriefView {
+    /// The view of `brief`, its subjects and periods named from `ledger`.
+    pub fn new(ledger: &Ledger, brief: &Brief<'_>) -> BriefView {
+        let open_periods = brief
+            .open_periods()
+            .iter()
+            .map(|open| OpenView {
+                period: PeriodRow::new(ledger, open.period()),
+                within: open
+                    .within()
+                    .iter()
+                    .map(|wider| PeriodRow::new(ledger, wider))
+                    .collect(),
+            })
+            .collect();
+        let sections = brief
+            .parts()
+            .iter()
+            .map(|part| SectionView {
+                title: part.title().as_str().to_owned(),
+                claims: part
+                    .claims()
+                    .iter()
+                    .map(|claim| ClaimRow::new(ledger, claim))
+                    .collect(),
+                left_out: part.left_out(),
+            })
+            .collect();
+        BriefView {
+            schema: brief.schema().as_str().to_owned(),
+            open_periods,
+            sections,
+            shown: brief.shown(),
+            elsewhere: brief.elsewhere(),
+        }
+    }
+}
+
+impl Render for BriefView {
+    fn render(&self, out: &mut Text) {
+        out.line(0, &format!("brief (schema {})", self.schema));
+        out.line(0, "open periods:");
+        for open in &self.open_periods {
+            out.line(1, &open.period.line());
+            for wider in &open.within {
+                out.line(2, &format!("within {}", wider.line()));
+            }
+        }
+        for section in &self.sections {
+            out.line(0, &format!("{}:", section.title));
+            for claim in &section.claims {
+                out.line(1, &claim.line());
+            }
+            if section.left_out > 0 {
+                out.line(1, &format!("({} more not shown)", section.left_out));
+            }
+        }
+        out.line(
+            0,
+            &format!("current claims in no section: {}", self.elsewhere),
+        );
+    }
+}
+
+/// The rule of one classification.
+#[derive(Debug, Serialize)]
+struct RuleView {
+    name: String,
+    arity: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    values: Option<Vec<String>>,
+    required: bool,
+}
+
+/// One section of the brief, as the schema declares it.
+#[derive(Debug, Serialize)]
+struct DeclaredSection {
+    title: String,
+    classification: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    value: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    limit: Option<usize>,
+    order: &'static str,
+}
+
+/// The schema of a ledger.
+#[derive(Debug, Serialize)]
+pub struct SchemaView {
+    name: String,
+    brief_limit: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    marks: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    affair_words: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    period_words: Option<Vec<String>>,
+    classifications: Vec<RuleView>,
+    brief: Vec<DeclaredSection>,
+}
+
+/// The values of a closed set, as texts; `None` when anything is allowed.
+fn values_of(allowed: &Allowed) -> Option<Vec<String>> {
+    allowed
+        .values()
+        .map(|values| values.iter().map(ToString::to_string).collect())
+}
+
+/// `any`, or the values separated by commas.
+fn shown(values: Option<&Vec<String>>) -> String {
+    values.map_or_else(|| "any".to_owned(), |values| values.join(", "))
+}
+
+impl SchemaView {
+    /// The view of `schema`.
+    pub fn new(schema: &Schema) -> SchemaView {
+        SchemaView {
+            name: schema.name().as_str().to_owned(),
+            brief_limit: schema.brief_limit(),
+            marks: values_of(schema.marks()),
+            affair_words: values_of(schema.affair_words()),
+            period_words: values_of(schema.period_words()),
+            classifications: schema
+                .rules()
+                .map(|rule| RuleView {
+                    name: rule.name().as_str().to_owned(),
+                    arity: rule.arity().as_str(),
+                    values: values_of(rule.values()),
+                    required: rule.is_required(),
+                })
+                .collect(),
+            brief: schema
+                .sections()
+                .iter()
+                .map(|section| DeclaredSection {
+                    title: section.title().as_str().to_owned(),
+                    classification: section.name().as_str().to_owned(),
+                    value: section.value().map(ToString::to_string),
+                    limit: section.limit(),
+                    order: section.order().as_str(),
+                })
+                .collect(),
+        }
+    }
+}
+
+impl Render for SchemaView {
+    fn render(&self, out: &mut Text) {
+        out.field(0, "schema", &self.name);
+        out.field(0, "brief limit", &self.brief_limit.to_string());
+        out.field(0, "marks", &shown(self.marks.as_ref()));
+        out.field(0, "affair words", &shown(self.affair_words.as_ref()));
+        out.field(0, "period words", &shown(self.period_words.as_ref()));
+        out.line(0, "classifications:");
+        for rule in &self.classifications {
+            let required = if rule.required { ", required" } else { "" };
+            out.line(
+                1,
+                &format!(
+                    "{} ({}{required}): {}",
+                    rule.name,
+                    rule.arity,
+                    shown(rule.values.as_ref())
+                ),
+            );
+        }
+        out.line(0, "brief:");
+        for section in &self.brief {
+            let value = section.value.as_deref().unwrap_or("*");
+            let limit = section
+                .limit
+                .map_or_else(|| "all".to_owned(), |limit| limit.to_string());
+            out.line(
+                1,
+                &format!(
+                    "{}: {}={value}, {limit}, {} first",
+                    section.title, section.classification, section.order
+                ),
+            );
+        }
+    }
+}
+
+/// One item of a ledger that holds something its schema does not allow.
+#[derive(Debug, Serialize)]
+struct FindingView {
+    item: String,
+    problem: String,
+}
+
+/// What a ledger holds that its schema does not allow.
+#[derive(Debug, Serialize)]
+pub struct SchemaCheckView {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    schema: Option<String>,
+    within: bool,
+    findings: Vec<FindingView>,
+}
+
+impl SchemaCheckView {
+    /// The view of `report`.
+    pub fn new(report: &SchemaReport) -> SchemaCheckView {
+        SchemaCheckView {
+            schema: report.schema.as_ref().map(ToString::to_string),
+            within: report.is_within(),
+            findings: report
+                .findings
+                .iter()
+                .map(|finding| FindingView {
+                    item: finding.item.to_string(),
+                    problem: finding.violation.to_string(),
+                })
+                .collect(),
+        }
+    }
+
+    /// Whether the ledger holds nothing its schema does not allow.
+    pub fn is_within(&self) -> bool {
+        self.within
+    }
+}
+
+impl Render for SchemaCheckView {
+    fn render(&self, out: &mut Text) {
+        match &self.schema {
+            None => out.line(0, "the ledger has no schema: anything is allowed"),
+            Some(schema) if self.within => {
+                out.line(0, &format!("everything is within the schema {schema}"));
+            }
+            Some(schema) => {
+                out.line(0, &format!("not within the schema {schema}:"));
+                for finding in &self.findings {
+                    out.line(1, &format!("{}: {}", finding.item, finding.problem));
+                }
+            }
+        }
+    }
+}

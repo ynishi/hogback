@@ -1,6 +1,9 @@
 //! `hogback subject ...`: add, rename, alias, mark, list and show subjects.
 
-use hogback_core::app::{ChangeSubject, NewSubject, SubjectChange, add_subject, change_subject};
+use hogback_core::app::{
+    ChangeSubject, NewSubject, SubjectChange, add_subject_in_schema as add_subject,
+    change_subject_in_schema as change_subject,
+};
 use hogback_core::domain::{Name, Subject};
 use hogback_core::infra::UuidIds;
 

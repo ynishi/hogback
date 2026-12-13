@@ -44,8 +44,8 @@
 use std::fmt;
 
 use crate::domain::{
-    Affair, AffairId, Claim, ClaimId, Ledger, Period, PeriodId, Placement, PlacementId, Subject,
-    SubjectId, Timestamp, Version, Versioned,
+    Affair, AffairId, Claim, ClaimId, Ledger, Period, PeriodId, Placement, PlacementId, Schema,
+    Subject, SubjectId, Timestamp, Version, Versioned,
 };
 
 /// The kind of a versioned aggregate, for messages and for the place it is kept.
@@ -238,6 +238,15 @@ pub trait ReadBook {
     /// [`Reading::unreadable`]. An error means the store itself could not be
     /// used.
     fn read(&self) -> Result<Reading, StoreError>;
+}
+
+/// Reads the schema of a ledger: what its use allows. Changes nothing.
+pub trait SchemaBook {
+    /// The schema, or `None` when the ledger has none and allows anything.
+    ///
+    /// A schema that is there and cannot be read is an error, not `None`: a
+    /// write must not go through as if nothing were declared.
+    fn schema(&self) -> Result<Option<Schema>, StoreError>;
 }
 
 /// The time of writing. The domain never reads a clock; a use case asks this

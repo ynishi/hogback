@@ -47,11 +47,11 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 
 use crate::app::ports::{
-    Clock, Ids, Journal, ReadBook, Reading, RecordKind, Shelf, Shelved, StoreError,
+    Clock, Ids, Journal, ReadBook, Reading, RecordKind, SchemaBook, Shelf, Shelved, StoreError,
 };
 use crate::domain::{
-    Affair, AffairId, Claim, ClaimId, Ledger, Period, PeriodId, Placement, PlacementId, Subject,
-    SubjectId, Timestamp, Version,
+    Affair, AffairId, Claim, ClaimId, Ledger, Period, PeriodId, Placement, PlacementId, Schema,
+    Subject, SubjectId, Timestamp, Version,
 };
 
 /// Everything a [`MemoryLedger`] holds.
@@ -92,6 +92,7 @@ fn latest_of<T: Shelved>(versions: &[T]) -> Option<Version> {
 #[derive(Debug, Default)]
 pub struct MemoryLedger {
     state: RefCell<State>,
+    schema: RefCell<Option<Schema>>,
 }
 
 impl MemoryLedger {
@@ -99,6 +100,11 @@ impl MemoryLedger {
     #[must_use]
     pub fn new() -> MemoryLedger {
         MemoryLedger::default()
+    }
+
+    /// Gives the ledger a schema, or takes it away with `None`.
+    pub fn set_schema(&self, schema: Option<Schema>) {
+        *self.schema.borrow_mut() = schema;
     }
 
     /// After `writes` more successful writes, every write returns
@@ -144,10 +150,13 @@ impl MemoryLedger {
         let versions = shelf(&mut state);
         let latest = versions
             .get(&id)
-            .and_then(|found| latest_of(found.as_slice()))
-            .map_or(0, Version::get);
-        let offered = next.version().get();
-        if latest.checked_add(1) != Some(offered) {
+            .and_then(|found| latest_of(found.as_slice()));
+        let offered = next.version();
+        let follows = match latest {
+            Some(latest) => latest.next() == Ok(offered),
+            None => offered == Version::FIRST,
+        };
+        if !follows {
             return Err(StoreError::VersionClash {
                 kind: T::KIND,
                 id: id.to_string(),
@@ -244,6 +253,12 @@ impl ReadBook for MemoryLedger {
             ledger,
             unreadable: Vec::new(),
         })
+    }
+}
+
+impl SchemaBook for MemoryLedger {
+    fn schema(&self) -> Result<Option<Schema>, StoreError> {
+        Ok(self.schema.borrow().clone())
     }
 }
 

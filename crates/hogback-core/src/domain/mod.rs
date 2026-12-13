@@ -63,10 +63,13 @@
 //! | [`derive_claim`] | what a claim replaced, what holds now, and filters |
 //! | [`derive_subject`] | subjects by name and by mark |
 //! | [`inconsistency`] | what is inconsistent in a ledger, and which item it concerns |
+//! | [`schema`] | what one use of a ledger allows: its classifications, marks and words |
+//! | [`mod@brief`] | what a reader who enters a ledger is given first |
 //!
 //! Each module doc states its invariants and what each of its errors means.
 
 pub mod affair;
+pub mod brief;
 pub mod claim;
 pub mod derive_affair;
 pub mod derive_claim;
@@ -78,6 +81,7 @@ pub mod ledger;
 pub mod period;
 pub mod placement;
 pub mod pointer;
+pub mod schema;
 pub mod subject;
 pub mod tagging;
 pub mod text;
@@ -85,6 +89,11 @@ pub mod time;
 pub mod version;
 
 pub use affair::{Affair, AffairDraft, AffairError};
+pub use brief::{Brief, BriefPart, brief};
+pub use schema::{
+    Allowed, Arity, BriefSection, ClassificationRule, Order, Schema, SchemaError, SchemaFinding,
+    SchemaItem, SchemaParts, Violation, find_violations,
+};
 pub use claim::{
     ChangeKind, Claim, ClaimError, ClaimState, Ground, Held, Retirement, check_grounds,
     check_replacement_acyclic, check_replacement_known,

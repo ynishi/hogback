@@ -262,6 +262,7 @@ mod dto;
 mod layout;
 mod mapper;
 mod read;
+pub mod schema_file;
 mod store;
 mod write;
 
@@ -272,6 +273,7 @@ use std::io;
 use std::path::Path;
 
 pub use bootstrap::{FileLedger, LedgerError};
+pub use schema_file::{PROJECT_SCHEMA, SchemaFileError, parse_schema};
 
 use crate::app::ports::StoreError;
 

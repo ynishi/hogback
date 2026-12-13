@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use hogback_core::app::{Placing, place_affair, write_affair};
+use hogback_core::app::{Placing, place_affair, write_affair_in_schema as write_affair};
 use hogback_core::infra::{SystemClock, UuidIds};
 
 use crate::cli::{AffairCommand, FilterArgs};

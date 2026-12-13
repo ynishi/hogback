@@ -62,18 +62,19 @@ impl FileLedger {
     fn add<T: Stored>(&self, next: &T) -> Result<(), StoreError> {
         let id = next.shelf_id().to_string();
         let dir = self.root().join(T::DIR).join(&id);
-        let offered = next.version().get();
-        let clash = |latest| StoreError::VersionClash {
+        let offered = next.version();
+        let clash = |latest: u32| StoreError::VersionClash {
             kind: T::KIND,
             id: id.clone(),
             offered,
-            latest,
+            // 0 stands for "no version file", which is not a version.
+            latest: Version::new(latest).ok(),
         };
         let latest = latest_in(&dir)?;
-        if latest.checked_add(1) != Some(offered) {
+        if latest.checked_add(1) != Some(offered.get()) {
             return Err(clash(latest));
         }
-        let path = layout::version_path(&dir, offered);
+        let path = layout::version_path(&dir, offered.get());
         let text = encode(&next.to_dto()).map_err(|detail| StoreError::Unavailable {
             detail: format!("{}: {detail}", path.display()),
         })?;

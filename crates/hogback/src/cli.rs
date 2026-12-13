@@ -48,6 +48,30 @@ pub enum Command {
     /// List every inconsistency and every unreadable item; exit 3 when there
     /// is any.
     Check,
+    /// Show what a reader who enters is given first, as the schema lays it
+    /// out: the open periods and the current claims of each section.
+    Brief,
+    /// Show, set and check the schema of the ledger.
+    #[command(subcommand)]
+    Schema(SchemaCommand),
+}
+
+/// The commands on the schema.
+#[derive(Debug, Subcommand)]
+pub enum SchemaCommand {
+    /// Show the schema of the ledger.
+    Show,
+    /// Make a file the schema of the ledger, replacing the one it has.
+    Set {
+        /// The schema file (TOML).
+        #[arg(long, value_name = "PATH")]
+        file: PathBuf,
+    },
+    /// Make the built-in schema for a project the schema of the ledger.
+    Project,
+    /// List what the ledger holds that its schema does not allow; exit 3
+    /// when there is any.
+    Check,
 }
 
 /// The version a change was decided on.

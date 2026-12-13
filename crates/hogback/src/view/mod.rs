@@ -13,6 +13,7 @@
 //!                        └─json()──> one JSON document
 //! ```
 
+mod extra;
 mod item;
 mod overview;
 mod show;
@@ -21,6 +22,7 @@ use serde::Serialize;
 
 use hogback_core::domain::{Affair, Claim, Period, Placement, Subject};
 
+pub use extra::{BriefView, SchemaCheckView, SchemaView};
 pub use item::{AffairRow, ClaimRow, PeriodRow, SubjectRow};
 pub use overview::{CheckView, Overview};
 pub use show::{AffairShow, ClaimShow, PeriodShow, SubjectShow};
@@ -54,6 +56,12 @@ pub enum View {
     Overview(Overview),
     /// The report of `check`.
     Check(CheckView),
+    /// The brief.
+    Brief(BriefView),
+    /// The schema of the ledger.
+    Schema(SchemaView),
+    /// The report of `schema check`.
+    SchemaCheck(SchemaCheckView),
 }
 
 impl View {
@@ -73,6 +81,9 @@ impl View {
             Self::Claim(view) => view.render(&mut out),
             Self::Overview(view) => view.render(&mut out),
             Self::Check(view) => view.render(&mut out),
+            Self::Brief(view) => view.render(&mut out),
+            Self::Schema(view) => view.render(&mut out),
+            Self::SchemaCheck(view) => view.render(&mut out),
         }
         out.0
     }

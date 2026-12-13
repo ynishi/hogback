@@ -1,7 +1,10 @@
 //! `hogback period ...`: make, open, close, rename, nest, attach, list and
 //! show periods.
 
-use hogback_core::app::{ChangePeriod, NewPeriod, PeriodChange, change_period, make_period};
+use hogback_core::app::{
+    ChangePeriod, NewPeriod, PeriodChange, change_period, change_period_in_schema,
+    make_period_in_schema as make_period,
+};
 use hogback_core::domain::{Name, Period};
 use hogback_core::infra::UuidIds;
 
@@ -109,7 +112,7 @@ fn change(
 ) -> Result<View, CliError> {
     let period = resolve::period(&at.book, period)?;
     let latest = at.book.ledger().latest_period(period).map(Period::version);
-    let next = change_period(
+    let next = change_period_in_schema(
         &at.ledger,
         ChangePeriod {
             period,

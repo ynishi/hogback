@@ -47,7 +47,7 @@ mod contract_tests;
 #[cfg(test)]
 pub(crate) mod test_fixtures;
 
-pub use files::{FileLedger, LedgerError};
+pub use files::{FileLedger, LedgerError, PROJECT_SCHEMA, SchemaFileError, parse_schema};
 pub use memory::{FixedClock, MemoryLedger, SequenceIds};
 pub use system::{SystemClock, UuidIds};
 pub use time_text::TimeTextError;

@@ -107,12 +107,14 @@ fn stray_entries(root: &Path, unreadable: &mut Vec<Unreadable>) -> Result<(), St
     };
     for entry in entries {
         let known = entry.shown == layout::MARKER
+            || entry.shown == layout::SCHEMA
             || layout::DIRECTORIES.contains(&entry.shown.as_str());
         if !known {
             unreadable.push(Unreadable {
                 location: entry.shown,
-                reason: "is not part of a ledger: a ledger holds `hogback.toml` and the \
-                         directories affairs, placements, claims, periods and subjects"
+                reason: "is not part of a ledger: a ledger holds `hogback.toml`, an optional \
+                         `schema.toml`, and the directories affairs, placements, claims, \
+                         periods and subjects"
                     .to_owned(),
             });
         }
