@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "c3f20f761035c7cff3f6fb1e90d4299a71075bd6",
+      "hash": "sha256:756bba4ff9b0e98acc5753e4d297047ef4358ce9efd48c9be597c44ae8d40741",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "cdb1c558f4347bc2e84828adeef8aead84684170",
+      "hash": "sha256:2b75f803e9d6cffd920af9b4723710e2bb44538e40751c8e41d4cfc69ac19ec9",
+      "link": "tests",
+      "name": "crates/hogback/tests/cli.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797170165364,
+  "expires": null,
+  "frame": [
+    {
+      "address": "5ea9cdce809256f090abea89e232b2f9be53b06c",
+      "hash": "sha256:5aedb397081b24b8dd1aa6b025602c90b11d58dc5d4f8b2467d95dad02c63df3",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26fb0-771e-7634-82fb-f0d6e68e1df1",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Periods are laid out by when their affairs happened, in the listing, read and the brief (issues #36, #42); the document was read against the issues and the code",
+  "revision": "c6f2434c365afcb826f0b696236798c48f6f07b8",
+  "seen": "sha256:4fd57aa1d92a9b60e0964e76417b0458cee9d7caa9aacc9bebc0d676d489b8e6",
+  "seen_address": "0f79743702bba294d10b2a90fe77ed4967395c29",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

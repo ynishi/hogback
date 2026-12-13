@@ -31,8 +31,12 @@
 //! - An affair looks back at a period when the period does not hold it and it
 //!   refers to an affair the period holds.
 //! - A period is open now when its latest version is open. Any number may be.
+//! - A period stores no date. When it happened is the span of its affairs,
+//!   those of the periods within it included ([`span_with_inner`]).
 //! - Listings of periods are ordered by name key, then id; the periods
-//!   directly within one are ordered by id.
+//!   directly within one are ordered by id. [`periods_in_time`] is the other
+//!   order: every period once, by when its affairs happened, each followed by
+//!   the periods within it. It is how the course of a ledger is read.
 //!
 //! On an inconsistent ledger these functions skip what is missing instead of
 //! inventing an answer: a placement whose affair or period is not in the
@@ -140,6 +144,110 @@ pub fn span(ledger: &Ledger, period: PeriodId) -> Option<Span> {
     let from = held.iter().map(|affair| affair.earliest()).min()?;
     let to = held.iter().map(|affair| affair.latest()).max()?;
     Some(Span { from, to })
+}
+
+/// The span of the affairs this period holds together with those of every
+/// period within it; `None` when none of them holds an affair. This is when
+/// the period happened: a period stores no date of its own.
+#[must_use]
+pub fn span_with_inner(ledger: &Ledger, period: PeriodId) -> Option<Span> {
+    let held = held_affairs_with_inner(ledger, period);
+    let from = held.iter().map(|affair| affair.earliest()).min()?;
+    let to = held.iter().map(|affair| affair.latest()).max()?;
+    Some(Span { from, to })
+}
+
+/// A period in the course of the ledger: where it lies among the others and
+/// when its affairs happened.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PeriodInTime<'a> {
+    period: &'a Period,
+    depth: usize,
+    span: Option<Span>,
+}
+
+impl<'a> PeriodInTime<'a> {
+    /// The latest version of the period.
+    #[must_use]
+    pub const fn period(&self) -> &'a Period {
+        self.period
+    }
+
+    /// How many periods it lies within, one inside the other: 0 for a period
+    /// that lies within none.
+    #[must_use]
+    pub const fn depth(&self) -> usize {
+        self.depth
+    }
+
+    /// The span of its affairs, those of its inner periods included.
+    #[must_use]
+    pub const fn span(&self) -> Option<Span> {
+        self.span
+    }
+}
+
+/// Every period, laid out as the course of the ledger: the periods that lie
+/// within none in the order their affairs happened, and after each the
+/// periods directly within it, in the same order, and so on inward.
+///
+/// The order is by the first day of the span with inner periods, then its
+/// last day, then name key and id; a period with no dated affair comes after
+/// those that have one. A period whose wider period is not in the ledger is
+/// laid out as lying within none, and so is one period of a cycle, so that
+/// every period appears exactly once.
+#[must_use]
+pub fn periods_in_time(ledger: &Ledger) -> Vec<PeriodInTime<'_>> {
+    let mut all: Vec<(&Period, Option<Span>)> = ledger
+        .latest_periods()
+        .map(|period| (period, span_with_inner(ledger, period.id())))
+        .collect();
+    all.sort_by_cached_key(|(period, span)| {
+        (
+            span.is_none(),
+            span.map(|span| (span.from, span.to)),
+            period.name().key(),
+            period.id(),
+        )
+    });
+    let known: BTreeSet<PeriodId> = all.iter().map(|(period, _)| period.id()).collect();
+    let mut placed = BTreeSet::new();
+    let mut course = Vec::new();
+    for (period, _) in &all {
+        if period.within().is_none_or(|wider| !known.contains(&wider)) {
+            lay_out(period.id(), 0, &all, &mut placed, &mut course);
+        }
+    }
+    for (period, _) in &all {
+        lay_out(period.id(), 0, &all, &mut placed, &mut course);
+    }
+    course
+}
+
+/// Appends `period` and then the periods within it, unless already placed.
+fn lay_out<'a>(
+    period: PeriodId,
+    depth: usize,
+    all: &[(&'a Period, Option<Span>)],
+    placed: &mut BTreeSet<PeriodId>,
+    course: &mut Vec<PeriodInTime<'a>>,
+) {
+    if !placed.insert(period) {
+        return;
+    }
+    let Some(&(latest, span)) = all.iter().find(|(known, _)| known.id() == period) else {
+        return;
+    };
+    course.push(PeriodInTime {
+        period: latest,
+        depth,
+        span,
+    });
+    for (inner, _) in all {
+        if inner.within() == Some(period) {
+            lay_out(inner.id(), depth + 1, all, placed, course);
+        }
+    }
 }
 
 /// The subjects attached to the period in any of its versions. Empty when the
@@ -293,6 +401,71 @@ mod tests {
             ],
             vec![],
         )
+    }
+
+    #[test]
+    fn the_course_orders_periods_by_when_their_affairs_happened() {
+        // "Zeta" happened first (2026-01). "Alpha" holds an affair of 2026-03
+        // and the period "Inner", whose affair is of 2026-02. "Empty" holds
+        // nothing. "Stray" (2026-04) lies within a period that is not there.
+        let ledger = ledger_of(
+            vec![
+                affair_on(1, &[], &[], Some("2026-01-10")),
+                affair_on(2, &[], &[], Some("2026-03-05")),
+                affair_on(3, &[], &[], Some("2026-02-01")),
+                affair_on(4, &[], &[], Some("2026-04-01")),
+            ],
+            vec![
+                placement(1, 1, 1),
+                placement(2, 2, 2),
+                placement(3, 3, 3),
+                placement(4, 5, 4),
+            ],
+            vec![],
+            vec![
+                period(1, "Zeta", &[], None),
+                period(2, "Alpha", &[], None),
+                period(3, "Inner", &[], Some(2)),
+                period(4, "Empty", &[], None),
+                period(5, "Stray", &[], Some(77)),
+            ],
+            vec![],
+        );
+        let course = periods_in_time(&ledger);
+        let laid: Vec<(PeriodId, usize)> = course
+            .iter()
+            .map(|line| (line.period().id(), line.depth()))
+            .collect();
+        assert_eq!(
+            laid,
+            [
+                (pid(1), 0),
+                (pid(2), 0),
+                (pid(3), 1),
+                (pid(5), 0),
+                (pid(4), 0)
+            ]
+        );
+        let alpha = course[1].span().unwrap();
+        assert_eq!(alpha.from(), Day::new(2026, 2, 1).unwrap());
+        assert_eq!(alpha.to(), Day::new(2026, 3, 5).unwrap());
+        assert_eq!(span(&ledger, pid(2)).unwrap().from(), alpha.to());
+        assert_eq!(course[4].span(), None);
+    }
+
+    #[test]
+    fn the_course_holds_every_period_of_a_cycle_once() {
+        let ledger = ledger_of(
+            vec![],
+            vec![],
+            vec![],
+            vec![period(1, "A", &[], Some(2)), period(2, "B", &[], Some(1))],
+            vec![],
+        );
+        let course = periods_in_time(&ledger);
+        assert_eq!(course.len(), 2);
+        assert_eq!(course[0].depth(), 0);
+        assert_eq!(course[1].depth(), 1);
     }
 
     #[test]

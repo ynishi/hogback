@@ -8,7 +8,7 @@ use serde::Serialize;
 use hogback_core::app::{AffairView, ClaimView, PeriodView, SubjectView};
 use hogback_core::domain::{Affair, ChainEnd, ChangeKind, Claim, Ledger, Presence, SubjectId};
 
-use super::item::{AffairRow, ClaimRow, Named, PeriodRow, Present, SubjectRow};
+use super::item::{AffairRow, ClaimRow, Named, PeriodRow, Present, SpanView, SubjectRow};
 use super::{Render, Text};
 
 fn present(ledger: &Ledger, presence: &BTreeMap<SubjectId, Presence>) -> Vec<Present> {
@@ -70,13 +70,6 @@ impl Render for SubjectShow {
     }
 }
 
-/// The days a period's affairs cover.
-#[derive(Debug, Serialize)]
-pub struct SpanView {
-    from: String,
-    to: String,
-}
-
 /// Everything about one period.
 #[derive(Debug, Serialize)]
 pub struct PeriodShow {
@@ -116,10 +109,7 @@ impl PeriodShow {
                 .collect(),
             held: affair_rows(ledger, &view.held),
             held_with_inner: affair_rows(ledger, &view.held_with_inner),
-            span: view.span.map(|span| SpanView {
-                from: span.from().to_string(),
-                to: span.to().to_string(),
-            }),
+            span: view.span.map(SpanView::new),
             scene: view
                 .scene
                 .iter()
@@ -134,7 +124,7 @@ impl Render for PeriodShow {
     fn render(&self, out: &mut Text) {
         self.period.detail(out, 0);
         if let Some(span) = &self.span {
-            out.field(1, "span", &format!("{} to {}", span.from, span.to));
+            out.field(1, "span", &span.text());
         }
         out.items(0, "versions", self.versions.iter().map(PeriodRow::line));
         out.items(0, "inner periods", self.inner.iter().map(Named::line));

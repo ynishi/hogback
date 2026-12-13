@@ -16,9 +16,11 @@ The command is the binary of the `hogback` package, behind the default `cli` fea
 - `period new [--within] [--subject] [--word] [--open] | open | close | rename | within | take-out | subjects | words | list [--open] | show`
 - `affair write --file [--in] | place --in | list | show | loose`
 - `claim write --file | reword --file | tag | retire --reason [--into] | reinstate | replace --reason --file | list [--state current|retired|all] | show`
-- `read`: the open periods with their wider periods, the current claims, and counts
+- `read`: every period in the order its affairs happened (DEC-4), the current claims, and counts
 - `check`: every inconsistency and every unreadable item
 - `brief` and `schema show | set | project | check` (DEC-9, DEC-10)
+
+`period list`, `read` and `brief` print the periods the same way: one line each with the id, the version, the state, the days its affairs cover (one day, `from to to`, or `no affairs`) and the name, a period followed by the periods within it, indented. `period list --open` prints the open ones in that order, without indentation. With `--json` each period carries `depth` and `span`; `read` and `brief` keep `open_periods` beside `periods`. The help of `period new` and `period words` says that the days of a period are read from its affairs.
 
 The clap types in `cli.rs` are the only description of these; help and the checks of the shape of an argument come from them.
 

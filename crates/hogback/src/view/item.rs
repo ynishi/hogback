@@ -4,8 +4,8 @@
 use serde::Serialize;
 
 use hogback_core::domain::{
-    Affair, Claim, ClaimState, Ground, Ledger, Period, PeriodId, Pointer, Presence, Source,
-    Subject, SubjectId, Word,
+    Affair, Claim, ClaimState, Ground, Ledger, Period, PeriodId, PeriodInTime, Pointer, Presence,
+    Source, Span, Subject, SubjectId, Word,
 };
 use hogback_core::infra::time_text;
 
@@ -277,6 +277,90 @@ impl PeriodRow {
             self.subjects.iter().map(Named::line),
         );
         out.items(indent + 1, "words", self.words.iter().map(WordView::line));
+    }
+}
+
+/// The days a period's affairs cover.
+#[derive(Debug, Serialize)]
+pub struct SpanView {
+    from: String,
+    to: String,
+}
+
+impl SpanView {
+    /// The view of `span`.
+    pub fn new(span: Span) -> SpanView {
+        SpanView {
+            from: span.from().to_string(),
+            to: span.to().to_string(),
+        }
+    }
+
+    /// `from to to`, or the one day when both are the same.
+    pub fn text(&self) -> String {
+        if self.from == self.to {
+            self.from.clone()
+        } else {
+            format!("{} to {}", self.from, self.to)
+        }
+    }
+}
+
+/// A period in the course of the ledger: the period, how deep it lies within
+/// others, and when its affairs happened.
+#[derive(Debug, Serialize)]
+pub struct PeriodInTimeRow {
+    #[serde(flatten)]
+    period: PeriodRow,
+    /// How many periods it lies within, one inside the other.
+    depth: usize,
+    /// The days its affairs cover, those of its inner periods included; left
+    /// out when none of them holds an affair.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    span: Option<SpanView>,
+}
+
+impl PeriodInTimeRow {
+    /// The view of `line`, named from `ledger`.
+    pub fn new(ledger: &Ledger, line: &PeriodInTime<'_>) -> PeriodInTimeRow {
+        PeriodInTimeRow {
+            period: PeriodRow::new(ledger, line.period()),
+            depth: line.depth(),
+            span: line.span().map(SpanView::new),
+        }
+    }
+
+    /// The same row as one that lies within none, for a listing that leaves
+    /// its wider periods out.
+    pub fn flat(mut self) -> PeriodInTimeRow {
+        self.depth = 0;
+        self
+    }
+
+    /// How many periods it lies within.
+    pub fn depth(&self) -> usize {
+        self.depth
+    }
+
+    /// `id  vN  state  from to to  name`, or `no affairs` for the days.
+    pub fn line(&self) -> String {
+        let days = self
+            .span
+            .as_ref()
+            .map_or_else(|| "no affairs".to_owned(), SpanView::text);
+        format!(
+            "{}  v{}  {}  {days}  {}",
+            self.period.id, self.period.version, self.period.state, self.period.name
+        )
+    }
+}
+
+/// The course of a ledger as lines: a heading, then every period indented by
+/// how deep it lies within others.
+pub(super) fn render_course(out: &mut Text, rows: &[PeriodInTimeRow]) {
+    out.line(0, "periods (by when their affairs happened):");
+    for row in rows {
+        out.line(1 + row.depth(), &row.line());
     }
 }
 

@@ -10,7 +10,8 @@
 //!  Schema ──sections────────┼──> Brief
 //!                           │      ├─ BriefPart*  title, lines shown, left_out
 //!  Ledger ──replaced_by_this┤      │    └─ BriefLine*  a claim, what it replaced
-//!  Ledger ──open_periods────┘      ├─ open periods, each with its wider periods
+//!  Ledger ──open_periods────┤      ├─ open periods, each with its wider periods
+//!  Ledger ──periods_in_time─┘      ├─ the course: every period, by when it happened
 //!                                  └─ elsewhere: current claims no section selects
 //! ```
 //!
@@ -23,6 +24,9 @@
 //!   and the brief says how many there are.
 //! - What a claim replaced is not counted against a limit: the limits count
 //!   what holds now.
+//! - The course of the work is part of the first read: every period, closed
+//!   ones included, in the order its affairs happened and with the periods
+//!   within it. The limits do not cut it.
 //! - A limit is the schema's to give or to leave out. With no limit nothing
 //!   is cut.
 //! - A cut never hides that there was a change of mind: a section says how
@@ -38,7 +42,7 @@
 //! This module has no errors: every ledger and every schema have a brief.
 
 use super::derive_claim::{current_claims, replaced_by_this};
-use super::derive_period::{OpenPeriod, open_periods};
+use super::derive_period::{OpenPeriod, PeriodInTime, open_periods, periods_in_time};
 use super::schema::{BriefSection, Order, Schema};
 use super::{Claim, ClaimId, Label, Ledger, Retirement, Title};
 
@@ -112,6 +116,7 @@ pub struct Brief<'a> {
     schema: &'a Label,
     parts: Vec<BriefPart<'a>>,
     open: Vec<OpenPeriod<'a>>,
+    course: Vec<PeriodInTime<'a>>,
     elsewhere: usize,
     retired: usize,
     retired_into_nothing: usize,
@@ -134,6 +139,13 @@ impl<'a> Brief<'a> {
     #[must_use]
     pub fn open_periods(&self) -> &[OpenPeriod<'a>] {
         &self.open
+    }
+
+    /// Every period, open, closed or unopened, as the course of the ledger:
+    /// by when its affairs happened, each followed by the periods within it.
+    #[must_use]
+    pub fn course(&self) -> &[PeriodInTime<'a>] {
+        &self.course
     }
 
     /// How many current claims no section selects.
@@ -186,6 +198,7 @@ pub fn brief<'a>(ledger: &'a Ledger, schema: &'a Schema) -> Brief<'a> {
         schema: schema.name(),
         parts,
         open: open_periods(ledger),
+        course: periods_in_time(ledger),
         elsewhere,
         retired: retirements.len(),
         retired_into_nothing: retirements.iter().filter(|into| into.is_none()).count(),

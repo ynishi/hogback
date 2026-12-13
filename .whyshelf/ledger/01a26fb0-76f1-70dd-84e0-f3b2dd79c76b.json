@@ -1,0 +1,148 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "4ce257d5ed91311a1aa3d49cf783f408e03eb08a",
+      "hash": "sha256:ce86224a9e5da9c44c761fa8468cb79959bd8d73cbc39fe0bb08f9e31851f50d",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/affair.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "13eb08e62c8a3e81b0cbec66eede6026309975fe",
+      "hash": "sha256:4e14e141f27f8e4d9357c8a6cd7adb831c8f8cd516010ccb4821bb90b8b4d487",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/claim.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "d47bc581a315219e82dab7695aa33d87518b40e5",
+      "hash": "sha256:b66b8aa787d9ef34631109d2bef824884bf91ba6e5a2678abc3827806d56093b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/error.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "50aa8801c4e6477c70f036224d9f1f857bce2467",
+      "hash": "sha256:b0d0b87b8962546abc5979b1afafa9d0a545867384b6b1230a98ffae69fab29b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/guard.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "01e76179eadf4f6acb54d63702dc8035c34c4f54",
+      "hash": "sha256:48cd92e9f5cbd9c0a7f5036f9026e4d6b2335ef27aa0d34b0896786557580c71",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/mod.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "5caca76b0bb9f271698063fee304240e5de7662f",
+      "hash": "sha256:d67fda3adda8918caff3351db84ecd7c053b6d8162ce7ff628ec07e7a589f61f",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/naming.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "4c89d8a2119cd00b2d01aefefd355fdc90c4509d",
+      "hash": "sha256:64ecc4c75d08445c8b809942c502cbe4938107a5d8fa8113dc6f8354b51c5b71",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/ports.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "ec86759e1e5ec52379290bc2ca254ebbf73c6931",
+      "hash": "sha256:8f9461b580ef3d00c5e9846476421b5620dc2bd8799f730e0fd5660544b84f48",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/read.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "d6b453603513ee6ca7cb37d205c69d1272fab447",
+      "hash": "sha256:61b0c6aadd2a25fd13f73ef30095e2ce1e5ad239dabbea6b11f4bbfb3cdf2402",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/mod.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "9f3816828dab0f982e2439328e4b1f031b365614",
+      "hash": "sha256:71d784840fcb7562192bc558d97786231bc9f2e82207ce6b2e92a627ea099a6a",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/memory.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "9d72d675c9e992a287839965a5919823aec25210",
+      "hash": "sha256:4654bb14d996ccee89c109bbd1f5e1a561e4774fbd3c9f74b5499359f5e913fe",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/mod.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "c7bc3a8a3dab151de22f901708ce35ba1d6984e5",
+      "hash": "sha256:78db04dc238034a8a8d77c51c2030d03f9f2dda3827c4d675e4527ee82b1249f",
+      "link": "tests",
+      "name": "crates/hogback-core/src/lib.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "fb5d348ec63da10c858dfc33c6613ab174bf2972",
+      "hash": "sha256:198b17bb1eaab297b3ca5d385ac95f7e2940eb166e7913f2894eb0c46513738e",
+      "link": "tests",
+      "name": "crates/hogback-core/tests/architecture.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "8a2e66bc857546745ca4d4eb567ec41aefae99ea",
+      "hash": "sha256:e20f81e3938b15e49368cca18285495d5c894553dc74adc80a0baf6e57f20a70",
+      "link": "tests",
+      "name": "crates/hogback-core/tests/usecases.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797170165364,
+  "expires": null,
+  "frame": [
+    {
+      "address": "91332331dfd7e5206f7b322b932be454c586ec6e",
+      "hash": "sha256:7a3ddf881fa6bd6dcf7802be41cf5102c3ce047a79296fddb275b1c528fe8e5d",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "6"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba0432b89cff"
+    }
+  ],
+  "id": "01a26fb0-76f1-70dd-84e0-f3b2dd79c76b",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Periods are laid out by when their affairs happened, in the listing, read and the brief (issues #36, #42); the document was read against the issues and the code",
+  "revision": "c6f2434c365afcb826f0b696236798c48f6f07b8",
+  "seen": "sha256:1563653eb1d5726d34ad3970999a6c086837d282dcf941e42afe2338ae5e5244",
+  "seen_address": "5f8b819a4a96c482e322aeec194bcedc6b00ebcc",
+  "subject": "01a26e38-1c76-74b6-b478-ba05cf67da5d",
+  "v": 1,
+  "verb": "approve"
+}

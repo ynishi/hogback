@@ -3,9 +3,9 @@
 use serde::Serialize;
 
 use hogback_core::app::{Book, Filter, Report, Unreadable};
-use hogback_core::domain::Inconsistency;
+use hogback_core::domain::{Inconsistency, periods_in_time};
 
-use super::item::{ClaimRow, Named, PeriodRow};
+use super::item::{ClaimRow, Named, PeriodInTimeRow, PeriodRow, render_course};
 use super::{Render, Text};
 
 /// An item that could not be read.
@@ -74,6 +74,9 @@ impl Counts {
 #[derive(Debug, Serialize)]
 pub struct Overview {
     open_periods: Vec<OpenPeriodView>,
+    /// Every period, by when its affairs happened, each followed by the
+    /// periods within it.
+    periods: Vec<PeriodInTimeRow>,
     claims_now: Vec<ClaimRow>,
     counts: Counts,
     unreadable: Vec<UnreadableView>,
@@ -112,6 +115,10 @@ impl Overview {
         };
         Overview {
             open_periods,
+            periods: periods_in_time(ledger)
+                .iter()
+                .map(|line| PeriodInTimeRow::new(ledger, line))
+                .collect(),
             claims_now,
             counts,
             unreadable: book.unreadable().iter().map(UnreadableView::new).collect(),
@@ -121,13 +128,7 @@ impl Overview {
 
 impl Render for Overview {
     fn render(&self, out: &mut Text) {
-        out.line(0, "open periods:");
-        for open in &self.open_periods {
-            out.line(1, &open.period.line());
-            for wider in &open.wider {
-                out.line(2, &format!("within {}", wider.line()));
-            }
-        }
+        render_course(out, &self.periods);
         out.line(0, "current claims:");
         for claim in &self.claims_now {
             out.line(1, &claim.line());

@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797170235375,
+  "expires": null,
+  "frame": [],
+  "id": "01a26fb1-88b5-774e-9dff-d204dec58526",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "F-4 says at least five periods, as the trial reported (issue #42); read against the trial's report",
+  "revision": "c6f2434c365afcb826f0b696236798c48f6f07b8",
+  "seen": "sha256:6bed4e89cddd60fff8193058f350d4291e087f5d3b9f923a922c413e5ccdb3b9",
+  "seen_address": "75d686aa6d7ada7b12ea06da361f92daa5017f9e",
+  "subject": "01a26e38-1c76-74b6-b478-b9fa5e2455d3",
+  "v": 1,
+  "verb": "approve"
+}

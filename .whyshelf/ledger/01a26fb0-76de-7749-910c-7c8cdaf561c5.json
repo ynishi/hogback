@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797170165364,
+  "expires": null,
+  "frame": [],
+  "id": "01a26fb0-76de-7749-910c-7c8cdaf561c5",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Periods are laid out by when their affairs happened, in the listing, read and the brief (issues #36, #42); the document was read against the issues and the code",
+  "revision": "c6f2434c365afcb826f0b696236798c48f6f07b8",
+  "seen": "sha256:a5b100309f671a24b735a572e96acc8330d587e2e1271c94fa8784c64fc4b35f",
+  "seen_address": "8445ac2c2e7e434a4e7c4a608ff00d7090a3d8ed",
+  "subject": "01a26e38-1c76-74b6-b478-b9fbf6478c79",
+  "v": 1,
+  "verb": "approve"
+}

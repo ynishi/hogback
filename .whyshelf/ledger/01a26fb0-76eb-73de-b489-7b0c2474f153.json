@@ -1,0 +1,76 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "fee7c6d51b8ebe9d5a66a96ec6fc175dd6a316f9",
+      "hash": "sha256:992efddf8e69a07db9996b98adcc6b7d630396a4595cbca604bed28b7c0467cc",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/derive_affair.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "37dde33afe94853d4b3c54216c1ffa154fd9c70e",
+      "hash": "sha256:0253c66e39808aaaf5f4ae884cca897a3f68e4948a232af603f4bb6314327048",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/derive_claim.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "e4a01311654ff0e806be4e93c1a8463f6a83503c",
+      "hash": "sha256:7d72c9ffe92f8078eea64e82a94a68eb547a3aff6873e1e2544aa22127fb6550",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/derive_period.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "c55ab9ae5d1ca0a3b2611d4994e7bdf1a74e4deb",
+      "hash": "sha256:186d55126d26c78f7d40e912ca6e5e13b67322ae1785a16ad6379bd236ee5b2e",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/derive_subject.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "1d654e5e9fbd46f99fb11ed2b9f1e4f7a449ef79",
+      "hash": "sha256:3d91f8e8b255d09893a003e8e5cf19f7f0ef3002622201da1521c68e03adabaf",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/ledger.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797170165364,
+  "expires": null,
+  "frame": [
+    {
+      "address": "6e49e03da762199a7a30ce84862d7ecca6d69c16",
+      "hash": "sha256:77182cd4218626294f52b7c7367d5d8cc645d5c92dd459dbddd2911420921e42",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "4"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-b9fc44845e41"
+    }
+  ],
+  "id": "01a26fb0-76eb-73de-b489-7b0c2474f153",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Periods are laid out by when their affairs happened, in the listing, read and the brief (issues #36, #42); the document was read against the issues and the code",
+  "revision": "c6f2434c365afcb826f0b696236798c48f6f07b8",
+  "seen": "sha256:5abc895dde0c0a9702fbc1679fd0e93f8fb56bd2c584915ccaed44372b681047",
+  "seen_address": "a49da1e8d1bedf2e1e9bbd8326d6c6bb6fd792e9",
+  "subject": "01a26e38-1c76-74b6-b478-b9fdb5b1d1b5",
+  "v": 1,
+  "verb": "approve"
+}

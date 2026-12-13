@@ -23,7 +23,7 @@ use serde::Serialize;
 use hogback_core::domain::{Affair, Claim, Period, Placement, Subject};
 
 pub use extra::{BriefView, SchemaCheckView, SchemaView};
-pub use item::{AffairRow, ClaimRow, PeriodRow, SubjectRow};
+pub use item::{AffairRow, ClaimRow, PeriodInTimeRow, PeriodRow, SubjectRow};
 pub use overview::{CheckView, Overview};
 pub use show::{AffairShow, ClaimShow, PeriodShow, SubjectShow};
 
@@ -295,13 +295,14 @@ impl Render for SubjectList {
 /// A listing of periods.
 #[derive(Debug, Serialize)]
 pub struct PeriodList {
-    /// The periods, by name.
-    periods: Vec<PeriodRow>,
+    /// The periods, by when their affairs happened, each followed by the
+    /// periods within it.
+    periods: Vec<PeriodInTimeRow>,
 }
 
 impl PeriodList {
     /// The listing of `periods`.
-    pub fn new(periods: Vec<PeriodRow>) -> PeriodList {
+    pub fn new(periods: Vec<PeriodInTimeRow>) -> PeriodList {
         PeriodList { periods }
     }
 }
@@ -309,7 +310,7 @@ impl PeriodList {
 impl Render for PeriodList {
     fn render(&self, out: &mut Text) {
         for row in &self.periods {
-            out.line(0, &row.line());
+            out.line(row.depth(), &row.line());
         }
     }
 }

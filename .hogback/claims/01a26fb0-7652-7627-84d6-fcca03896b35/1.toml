@@ -1,0 +1,24 @@
+id = "01a26fb0-7652-7627-84d6-fcca03896b35"
+version = 1
+at = "2026-12-13T13:56:05.330Z"
+state = "current"
+title = "A period stores no date; periods are laid out by when their affairs happened"
+about = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+classifications = [
+    "area=command",
+    "area=core",
+    "kind=decision",
+]
+grounds = ["01a26fa4-fddc-72bc-b4f1-9c318b4fc217"]
+body = "When a period happened is the span of its affairs, those of the periods within it included. The listing of periods, `read` and the brief print every period, closed ones too, in the order of those days, each followed by the periods within it. Writers had recorded the days in a word and the word disagreed with the affairs; readers had needed one command for each period to lay out the course of the work."
+
+[[pointers]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/42"
+
+[[pointers]]
+kind = "document"
+target = "books/decision/DEC-4.md"

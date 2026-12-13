@@ -5,14 +5,14 @@ use hogback_core::app::{
     ChangePeriod, NewPeriod, PeriodChange, change_period, change_period_in_schema,
     make_period_in_schema as make_period,
 };
-use hogback_core::domain::{Name, Period};
+use hogback_core::domain::{Name, Period, PeriodState, periods_in_time};
 use hogback_core::infra::UuidIds;
 
 use crate::cli::{Expect, Pair, PeriodCommand};
 use crate::error::CliError;
 use crate::input;
 use crate::resolve;
-use crate::view::{PeriodList, PeriodRow, PeriodShow, View, Written, WrittenItem};
+use crate::view::{PeriodInTimeRow, PeriodList, PeriodShow, View, Written, WrittenItem};
 
 use super::{Session, expected};
 
@@ -126,17 +126,17 @@ fn change(
 
 fn list(at: &Session, open_only: bool) -> View {
     let ledger = at.book.ledger();
-    let rows: Vec<PeriodRow> = if open_only {
-        at.book
-            .open_periods()
+    let course = periods_in_time(ledger);
+    let rows: Vec<PeriodInTimeRow> = if open_only {
+        course
             .iter()
-            .map(|open| PeriodRow::new(ledger, open.period()))
+            .filter(|line| line.period().state() == PeriodState::Open)
+            .map(|line| PeriodInTimeRow::new(ledger, line).flat())
             .collect()
     } else {
-        at.book
-            .periods()
-            .into_iter()
-            .map(|period| PeriodRow::new(ledger, period))
+        course
+            .iter()
+            .map(|line| PeriodInTimeRow::new(ledger, line))
             .collect()
     };
     View::Periods(PeriodList::new(rows))

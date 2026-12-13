@@ -5,7 +5,8 @@ use serde::Serialize;
 use hogback_core::app::SchemaReport;
 use hogback_core::domain::{Allowed, Brief, BriefSection, Ledger, Schema};
 
-use super::{ClaimRow, PeriodRow, Render, Text};
+use super::item::render_course;
+use super::{ClaimRow, PeriodInTimeRow, PeriodRow, Render, Text};
 
 /// A period open now, with the wider periods it lies within.
 #[derive(Debug, Serialize)]
@@ -39,6 +40,9 @@ struct SectionView {
 pub struct BriefView {
     schema: String,
     open_periods: Vec<OpenView>,
+    /// Every period, by when its affairs happened, each followed by the
+    /// periods within it.
+    periods: Vec<PeriodInTimeRow>,
     sections: Vec<SectionView>,
     shown: usize,
     elsewhere: usize,
@@ -97,6 +101,11 @@ impl BriefView {
         BriefView {
             schema: brief.schema().as_str().to_owned(),
             open_periods,
+            periods: brief
+                .course()
+                .iter()
+                .map(|line| PeriodInTimeRow::new(ledger, line))
+                .collect(),
             sections,
             shown: brief.shown(),
             elsewhere: brief.elsewhere(),
@@ -109,13 +118,7 @@ impl BriefView {
 impl Render for BriefView {
     fn render(&self, out: &mut Text) {
         out.line(0, &format!("brief (schema {})", self.schema));
-        out.line(0, "open periods:");
-        for open in &self.open_periods {
-            out.line(1, &open.period.line());
-            for wider in &open.within {
-                out.line(2, &format!("within {}", wider.line()));
-            }
-        }
+        render_course(out, &self.periods);
         for section in &self.sections {
             out.line(0, &format!("{}:", section.title));
             for line in &section.claims {

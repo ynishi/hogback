@@ -133,8 +133,8 @@
 //! wrote claim 0190f2a4-7b1c-7d3e-8f00-000000000004 version 1
 //! wrote claim 0190f2a4-7b1c-7d3e-8f00-000000000002 version 2
 //! $ hogback read
-//! open periods:
-//!   0190f2a4-7b1c-7d3e-8f00-000000000003  v2  open  Release 1.4
+//! periods (by when their affairs happened):
+//!   0190f2a4-7b1c-7d3e-8f00-000000000003  v2  open  2026-12-12  Release 1.4
 //! current claims:
 //!   0190f2a4-7b1c-7d3e-8f00-000000000004  v1  current  Releases are cut from a release branch
 //! counts:
@@ -188,7 +188,7 @@
 //! | `period take-out <period>` | lets it lie within none | `hogback period take-out "Week 50"` |
 //! | `period subjects <period> [--subject <subject>]...` | sets its subjects | `hogback period subjects "Week 50" --subject Ada` |
 //! | `period words <period> [--word <kind>=<text>]...` | sets its words | `hogback period words "Week 50" --word goal="close the bugs"` |
-//! | `period list [--open]` | one period per line | `hogback period list --open` |
+//! | `period list [--open]` | one period per line, in the order their affairs happened, with the days those cover; each followed by the periods within it, indented | `hogback period list --open` |
 //! | `period show <period>` | its versions, what it holds, its span and scene | `hogback period show "Release 1.4"` |
 //! | `affair write --file <path> [--in <period>]...` | writes an affair, placed in the periods of the file and of `--in` | `hogback affair write --file affair.toml --in "Week 50"` |
 //! | `affair place <affair> --in <period>...` | places it in further periods | `hogback affair place 0190f2a4-7b1c-7d3e-8f00-000000000001 --in "Week 50"` |
@@ -203,7 +203,7 @@
 //! | `claim replace <claim> --reason <text> --file <path>` | writes a new claim and retires the old one into it | `hogback claim replace 0190f2a4-7b1c-7d3e-8f00-000000000002 --reason "..." --file replacement.toml` |
 //! | `claim list [--state current\|retired\|all] [filters]` | one claim per line, current ones unless `--state` says otherwise | `hogback claim list --state all --tag release` |
 //! | `claim show <claim>` | its versions with what each changed, the chain to what holds now, what it replaced, who was present at its grounds | `hogback claim show 0190f2a4-7b1c-7d3e-8f00-000000000002` |
-//! | `read` | the open periods with their wider periods, the current claims, the counts | `hogback read` |
+//! | `read` | every period in the order its affairs happened, the current claims, the counts | `hogback read` |
 //! | `check` | every inconsistency and every unreadable item | `hogback check` |
 //!
 //! The filters of the listings are `--subject <subject>`, `--period
@@ -270,7 +270,9 @@
 //! prints one JSON document on stdout, built from the same result as the
 //! text: a writing command prints `{"written": [{"kind", "id", "version"},
 //! ...]}` (a placement has `affair` and `period` in place of `version`),
-//! `read` prints `open_periods`, `claims_now`, `counts` and `unreadable`, and
+//! `read` prints `open_periods`, `periods` (each with its `depth` within
+//! others and the `span` of its affairs), `claims_now`, `counts` and
+//! `unreadable`, and
 //! `check` prints `sound`, `inconsistencies` (each a `kind` and a `message`)
 //! and `unreadable`. Errors go to stderr, as text, in both formats.
 //!

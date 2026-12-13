@@ -103,9 +103,9 @@ pub use derive_claim::{
     count_by_classification, current_claims, replaced_by_this, retired_claims, scene_of_grounds,
 };
 pub use derive_period::{
-    OpenPeriod, Span, ever_attached, held_affairs, held_affairs_with_inner, inner_periods,
-    looked_back_by, open_periods, periods_by_name, periods_of, periods_with_word, scene, span,
-    wider_chain,
+    OpenPeriod, PeriodInTime, Span, ever_attached, held_affairs, held_affairs_with_inner,
+    inner_periods, looked_back_by, open_periods, periods_by_name, periods_in_time, periods_of,
+    periods_with_word, scene, span, span_with_inner, wider_chain,
 };
 pub use derive_subject::{count_subjects_by_mark, subjects_by_name, subjects_marked};
 pub use id::{AffairId, ClaimId, IdError, IdPrefix, PeriodId, PlacementId, SubjectId};

@@ -199,7 +199,7 @@ fn the_worked_example_runs_from_start_to_end_in_text() {
 
     let read = ok(d, &["read"]);
     assert!(
-        read.contains(&format!("  {period}  v2  open  Release 1.4\n")),
+        read.contains(&format!("  {period}  v2  open  2026-12-12  Release 1.4\n")),
         "{read}"
     );
     assert!(
@@ -744,6 +744,85 @@ fn the_brief_names_under_a_claim_what_it_replaced_and_why() {
         after.contains("retired claims: 1, 0 of them with nothing in their place"),
         "{after}"
     );
+}
+
+/// Writes an affair that happened `on` that day, placed in `period`.
+fn affair_in(d: &Path, period: &str, on: &str) {
+    write_input(
+        d,
+        "dated.toml",
+        &format!("body = \"Something happened.\"\nabout = [\"Ada\"]\non = \"{on}\"\n"),
+    );
+    ok(
+        d,
+        &["affair", "write", "--file", "dated.toml", "--in", period],
+    );
+}
+
+#[test]
+fn periods_are_laid_out_by_when_their_affairs_happened() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    ok(d, &["init"]);
+    ok(d, &["subject", "add", "Ada"]);
+    ok(d, &["period", "new", "Zeta", "--open"]);
+    ok(d, &["period", "new", "Alpha", "--open"]);
+    ok(
+        d,
+        &["period", "new", "Inner", "--within", "Alpha", "--open"],
+    );
+    ok(d, &["period", "new", "Empty"]);
+    affair_in(d, "Alpha", "2026-03-05");
+    affair_in(d, "Inner", "2026-02-01");
+    affair_in(d, "Zeta", "2026-01-10");
+    ok(d, &["period", "close", "Zeta"]);
+
+    let list = ok(d, &["period", "list"]);
+    let lines: Vec<&str> = list.lines().collect();
+    assert_eq!(lines.len(), 4, "{list}");
+    assert!(lines[0].ends_with("closed  2026-01-10  Zeta"), "{list}");
+    assert!(
+        lines[1].ends_with("open  2026-02-01 to 2026-03-05  Alpha"),
+        "{list}"
+    );
+    assert!(
+        lines[2].starts_with("  ") && lines[2].ends_with("open  2026-02-01  Inner"),
+        "{list}"
+    );
+    assert!(
+        !lines[3].starts_with(' ') && lines[3].ends_with("unopened  no affairs  Empty"),
+        "{list}"
+    );
+
+    let open = ok(d, &["period", "list", "--open"]);
+    assert!(!open.contains("Zeta") && !open.contains("Empty"), "{open}");
+    assert!(open.lines().all(|line| !line.starts_with(' ')), "{open}");
+
+    let value = json(d, &["period", "list"]);
+    assert_eq!(value["periods"][2]["name"], "Inner");
+    assert_eq!(value["periods"][2]["depth"], 1);
+    assert_eq!(value["periods"][1]["span"]["from"], "2026-02-01");
+    assert_eq!(value["periods"][1]["span"]["to"], "2026-03-05");
+    assert!(value["periods"][3].get("span").is_none());
+
+    ok(d, &["schema", "project"]);
+    for first_read in [ok(d, &["brief"]), ok(d, &["read"])] {
+        assert!(
+            first_read.starts_with("brief")
+                || first_read.starts_with("periods (by when their affairs happened):"),
+            "{first_read}"
+        );
+        assert!(
+            first_read.contains("closed  2026-01-10  Zeta"),
+            "{first_read}"
+        );
+        let zeta = first_read.find("Zeta").unwrap();
+        let alpha = first_read.find("Alpha").unwrap();
+        let inner = first_read.find("Inner").unwrap();
+        assert!(zeta < alpha && alpha < inner, "{first_read}");
+    }
+    assert_eq!(json(d, &["brief"])["periods"][0]["name"], "Zeta");
+    assert_eq!(json(d, &["read"])["periods"][0]["name"], "Zeta");
 }
 
 #[test]

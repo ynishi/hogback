@@ -185,6 +185,10 @@ pub enum SubjectCommand {
 #[derive(Debug, Subcommand)]
 pub enum PeriodCommand {
     /// Make a period, unopened unless `--open` is given.
+    ///
+    /// A period stores no date: when it happened is read from the affairs
+    /// placed in it and in the periods within it, and `period list` shows
+    /// it. There is no need to record the days in a word.
     New {
         /// Its name.
         name: String,
@@ -251,6 +255,8 @@ pub enum PeriodCommand {
         expect: Expect,
     },
     /// Set the words of a period, in place of the present ones.
+    ///
+    /// The days of a period are not a word: they are read from its affairs.
     Words {
         /// The period.
         period: String,
@@ -260,7 +266,11 @@ pub enum PeriodCommand {
         #[command(flatten)]
         expect: Expect,
     },
-    /// List the periods, one per line.
+    /// List the periods in the order their affairs happened, one per line.
+    ///
+    /// Each line has the days the period's affairs cover, those of the
+    /// periods within it included, or `no affairs`. A period is followed by
+    /// the periods within it, indented. Periods with no affairs come last.
     List {
         /// Only the periods open now.
         #[arg(long)]
