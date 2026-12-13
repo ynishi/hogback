@@ -271,7 +271,9 @@ mod tests {
         let upper = TEXT.to_uppercase();
         assert_eq!(
             PeriodId::parse(&upper),
-            Err(IdError::Malformed { text: upper.clone() })
+            Err(IdError::Malformed {
+                text: upper.clone()
+            })
         );
     }
 

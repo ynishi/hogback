@@ -151,7 +151,11 @@ pub fn place_affair<S: Store, C: Clock, I: Ids>(
     let ledger = store.read()?.ledger;
     check_affair_known(&ledger, input.affair)?;
     let placements = placements_of(ids, input.affair, &input.periods, clock.now());
-    check_placements(&placements, &ledger.known_periods(), &ledger.known_affairs())?;
+    check_placements(
+        &placements,
+        &ledger.known_periods(),
+        &ledger.known_affairs(),
+    )?;
     append_placements(store, input.affair, &placements, Before::Nothing)?;
     Ok(placements)
 }

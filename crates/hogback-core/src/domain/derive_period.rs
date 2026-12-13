@@ -315,7 +315,10 @@ mod tests {
     #[test]
     fn scene_joins_period_and_affair_subjects() {
         let ledger = sample();
-        assert_eq!(scene(&ledger, pid(1)), BTreeSet::from([sid(1), sid(2), sid(9)]));
+        assert_eq!(
+            scene(&ledger, pid(1)),
+            BTreeSet::from([sid(1), sid(2), sid(9)])
+        );
         assert_eq!(scene(&ledger, pid(2)), BTreeSet::from([sid(3)]));
     }
 
@@ -448,7 +451,13 @@ mod tests {
             vec![period(2, "Alpha", &[], None), with_word, also],
             vec![],
         );
-        assert_eq!(period_ids(&periods_by_name(&ledger)), [pid(2), pid(3), pid(1)]);
-        assert_eq!(period_ids(&periods_with_word(&ledger, &word)), [pid(3), pid(1)]);
+        assert_eq!(
+            period_ids(&periods_by_name(&ledger)),
+            [pid(2), pid(3), pid(1)]
+        );
+        assert_eq!(
+            period_ids(&periods_with_word(&ledger, &word)),
+            [pid(3), pid(1)]
+        );
     }
 }

@@ -223,7 +223,11 @@ fn new_claim(
     at: Timestamp,
     input: NewClaim,
 ) -> Result<Claim, UseCaseError> {
-    check_grounds(&input.held, &ledger.known_affairs(), &ledger.known_subjects())?;
+    check_grounds(
+        &input.held,
+        &ledger.known_affairs(),
+        &ledger.known_subjects(),
+    )?;
     Ok(Claim::write(id, at, input.held, input.tags))
 }
 

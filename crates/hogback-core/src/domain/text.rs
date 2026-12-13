@@ -343,9 +343,8 @@ impl Label {
                 kind: TextKind::Label,
             });
         };
-        let allowed = |c: char| {
-            c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '_' | '.')
-        };
+        let allowed =
+            |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '_' | '.');
         let starts_well = first.is_ascii_lowercase() || first.is_ascii_digit();
         if !starts_well || !text.chars().all(allowed) {
             return Err(TextError::BadLabel {
@@ -516,6 +515,9 @@ mod tests {
     #[test]
     fn error_messages_say_how_to_fix() {
         let message = Name::new("").unwrap_err().to_string();
-        assert_eq!(message, "a name is empty: write at least one visible character");
+        assert_eq!(
+            message,
+            "a name is empty: write at least one visible character"
+        );
     }
 }

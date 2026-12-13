@@ -134,7 +134,10 @@ fn the_worked_example_runs_from_start_to_end_in_text() {
     let temp = tempfile::tempdir().unwrap();
     let d = temp.path();
     assert_eq!(ok(d, &["init"]), "made a ledger in .hogback\n");
-    let subject = wrote(&ok(d, &["subject", "add", "Ada", "--mark", "person"]), "subject");
+    let subject = wrote(
+        &ok(d, &["subject", "add", "Ada", "--mark", "person"]),
+        "subject",
+    );
     let out = ok(
         d,
         &[
@@ -157,14 +160,25 @@ fn the_worked_example_runs_from_start_to_end_in_text() {
     write_input(d, "affair.toml", AFFAIR);
     let out = ok(
         d,
-        &["affair", "write", "--file", "affair.toml", "--in", "Release 1.4"],
+        &[
+            "affair",
+            "write",
+            "--file",
+            "affair.toml",
+            "--in",
+            "Release 1.4",
+        ],
     );
     let affair = wrote(&out, "affair");
     assert!(out.contains(&format!("of affair {affair} in period {period}")));
 
     write_input(d, "claim.toml", &claim_file(OLD_TITLE, OLD_BODY, &affair));
     let old = wrote(&ok(d, &["claim", "write", "--file", "claim.toml"]), "claim");
-    write_input(d, "replacement.toml", &claim_file(NEW_TITLE, NEW_BODY, &affair));
+    write_input(
+        d,
+        "replacement.toml",
+        &claim_file(NEW_TITLE, NEW_BODY, &affair),
+    );
     let out = ok(
         d,
         &[
@@ -184,8 +198,14 @@ fn the_worked_example_runs_from_start_to_end_in_text() {
     assert_eq!(lines[1], format!("wrote claim {old} version 2"));
 
     let read = ok(d, &["read"]);
-    assert!(read.contains(&format!("  {period}  v2  open  Release 1.4\n")), "{read}");
-    assert!(read.contains(&format!("  {new}  v1  current  {NEW_TITLE}\n")), "{read}");
+    assert!(
+        read.contains(&format!("  {period}  v2  open  Release 1.4\n")),
+        "{read}"
+    );
+    assert!(
+        read.contains(&format!("  {new}  v1  current  {NEW_TITLE}\n")),
+        "{read}"
+    );
     for count in [
         "affairs: 1",
         "claims current: 1",
@@ -231,7 +251,14 @@ fn the_worked_example_runs_from_start_to_end_in_json() {
     write_input(d, "affair.toml", AFFAIR);
     let wrote_affair = json(
         d,
-        &["affair", "write", "--file", "affair.toml", "--in", "Release 1.4"],
+        &[
+            "affair",
+            "write",
+            "--file",
+            "affair.toml",
+            "--in",
+            "Release 1.4",
+        ],
     );
     assert_eq!(wrote_affair["written"][0]["kind"], "affair");
     let affair = written_id(&wrote_affair, 0);
@@ -241,7 +268,11 @@ fn the_worked_example_runs_from_start_to_end_in_json() {
 
     write_input(d, "claim.toml", &claim_file(OLD_TITLE, OLD_BODY, &affair));
     let old = written_id(&json(d, &["claim", "write", "--file", "claim.toml"]), 0);
-    write_input(d, "replacement.toml", &claim_file(NEW_TITLE, NEW_BODY, &affair));
+    write_input(
+        d,
+        "replacement.toml",
+        &claim_file(NEW_TITLE, NEW_BODY, &affair),
+    );
     let replaced = json(
         d,
         &[
@@ -295,7 +326,17 @@ fn small_ledger(d: &Path) -> String {
     ok(d, &["period", "new", "Week 50", "--subject", "Ada"]);
     write_input(d, "affair.toml", AFFAIR);
     let affair = wrote(
-        &ok(d, &["affair", "write", "--file", "affair.toml", "--in", "Week 50"]),
+        &ok(
+            d,
+            &[
+                "affair",
+                "write",
+                "--file",
+                "affair.toml",
+                "--in",
+                "Week 50",
+            ],
+        ),
         "affair",
     );
     write_input(d, "claim.toml", &claim_file(OLD_TITLE, OLD_BODY, &affair));
@@ -393,10 +434,24 @@ fn names_and_id_prefixes_resolve_and_ambiguous_or_unknown_ones_are_refused() {
 
     write_input(d, "affair.toml", AFFAIR);
     let affair = written_id(
-        &json(d, &["affair", "write", "--file", "affair.toml", "--in", &period[..8]]),
+        &json(
+            d,
+            &[
+                "affair",
+                "write",
+                "--file",
+                "affair.toml",
+                "--in",
+                &period[..8],
+            ],
+        ),
         0,
     );
-    write_input(d, "claim.toml", &claim_file(OLD_TITLE, OLD_BODY, &affair[..8]));
+    write_input(
+        d,
+        "claim.toml",
+        &claim_file(OLD_TITLE, OLD_BODY, &affair[..8]),
+    );
     let claim = written_id(&json(d, &["claim", "write", "--file", "claim.toml"]), 0);
     let shown = json(d, &["claim", "show", &claim[..8]]);
     assert_eq!(shown["claim"]["grounds"][0]["affair"], affair.as_str());
@@ -435,12 +490,19 @@ fn a_stale_expected_version_is_refused() {
     ok(d, &["init"]);
     let ada = wrote(&ok(d, &["subject", "add", "Ada"]), "subject");
     assert_eq!(
-        ok(d, &["subject", "mark", "Ada", "--mark", "person", "--expect", "1"]),
+        ok(
+            d,
+            &[
+                "subject", "mark", "Ada", "--mark", "person", "--expect", "1"
+            ]
+        ),
         format!("wrote subject {ada} version 2\n")
     );
     let err = refused(
         d,
-        &["subject", "mark", "Ada", "--mark", "author", "--expect", "1"],
+        &[
+            "subject", "mark", "Ada", "--mark", "author", "--expect", "1",
+        ],
     );
     assert!(err.contains("at version 2, not at version 1"), "{err}");
     assert_eq!(
@@ -452,7 +514,11 @@ fn a_stale_expected_version_is_refused() {
 /// Runs `check`, which must find the ledger not sound, and returns its stdout.
 fn not_sound(d: &Path) -> String {
     let ran = hogback(d, &["check"]);
-    assert_eq!(ran.code, 3, "check exited {}: {}{}", ran.code, ran.out, ran.err);
+    assert_eq!(
+        ran.code, 3,
+        "check exited {}: {}{}",
+        ran.code, ran.out, ran.err
+    );
     ran.out
 }
 
@@ -492,7 +558,10 @@ fn check_exits_3_when_a_deleted_file_leaves_a_reference_dangling() {
     ok(d, &["init"]);
     ok(d, &["subject", "add", "Ada"]);
     write_input(d, "affair.toml", AFFAIR);
-    let affair = wrote(&ok(d, &["affair", "write", "--file", "affair.toml"]), "affair");
+    let affair = wrote(
+        &ok(d, &["affair", "write", "--file", "affair.toml"]),
+        "affair",
+    );
     write_input(d, "claim.toml", &claim_file(OLD_TITLE, OLD_BODY, &affair));
     let claim = wrote(&ok(d, &["claim", "write", "--file", "claim.toml"]), "claim");
     fs::remove_file(d.join(".hogback/affairs").join(format!("{affair}.toml"))).unwrap();
@@ -507,7 +576,10 @@ fn check_exits_3_when_a_deleted_file_leaves_a_reference_dangling() {
 /// ledger under `to`, as a merge of two copies would.
 fn copy_records(from: &Path, to: &Path) {
     for kind in ["affairs", "placements", "claims", "periods", "subjects"] {
-        copy_tree(&from.join(".hogback").join(kind), &to.join(".hogback").join(kind));
+        copy_tree(
+            &from.join(".hogback").join(kind),
+            &to.join(".hogback").join(kind),
+        );
     }
 }
 
@@ -545,14 +617,20 @@ fn check_exits_3_on_two_subjects_with_one_name_from_two_copies() {
 fn one_copy(d: &Path, subject: &str, period: &str) {
     ok(d, &["init"]);
     ok(d, &["subject", "add", subject]);
-    ok(d, &["period", "new", period, "--subject", subject, "--open"]);
+    ok(
+        d,
+        &["period", "new", period, "--subject", subject, "--open"],
+    );
     write_input(
         d,
         "affair.toml",
         &AFFAIR.replace("[\"Ada\"]", &format!("[\"{subject}\"]")),
     );
     let affair = wrote(
-        &ok(d, &["affair", "write", "--file", "affair.toml", "--in", period]),
+        &ok(
+            d,
+            &["affair", "write", "--file", "affair.toml", "--in", period],
+        ),
         "affair",
     );
     write_input(
@@ -585,10 +663,15 @@ fn help_of_the_command_and_of_a_subcommand_succeeds() {
     let temp = tempfile::tempdir().unwrap();
     let d = temp.path();
     let top = ok(d, &["--help"]);
-    for command in ["init", "subject", "period", "affair", "claim", "read", "check"] {
+    for command in [
+        "init", "subject", "period", "affair", "claim", "read", "check",
+    ] {
         assert!(top.contains(command), "{command} not in {top}");
     }
     let replace = ok(d, &["claim", "replace", "--help"]);
-    assert!(replace.contains("--reason") && replace.contains("--file"), "{replace}");
+    assert!(
+        replace.contains("--reason") && replace.contains("--file"),
+        "{replace}"
+    );
     assert!(!d.join(".hogback").exists());
 }

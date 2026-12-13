@@ -39,14 +39,12 @@
 use thiserror::Error;
 
 use crate::domain::{
-    Brief, Claim, Label, Period, Schema, SchemaFinding, Subject, Violation, brief,
-    find_violations,
+    Brief, Claim, Label, Period, Schema, SchemaFinding, Subject, Violation, brief, find_violations,
 };
 
 use super::affair::{NewAffair, Written, write_affair};
 use super::claim::{
-    ChangeClaim, ClaimChange, NewClaim, Replace, Replaced, change_claim, replace_claim,
-    write_claim,
+    ChangeClaim, ClaimChange, NewClaim, Replace, Replaced, change_claim, replace_claim, write_claim,
 };
 use super::error::UseCaseError;
 use super::naming::{

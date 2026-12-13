@@ -72,5 +72,8 @@ fn show(at: &Session, text: &str) -> Result<View, CliError> {
         kind: "affair",
         id: id.to_string(),
     })?;
-    Ok(View::Affair(Box::new(AffairShow::new(at.book.ledger(), &view))))
+    Ok(View::Affair(Box::new(AffairShow::new(
+        at.book.ledger(),
+        &view,
+    ))))
 }

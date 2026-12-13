@@ -341,10 +341,9 @@ impl fmt::Display for Inconsistency {
                 "{aggregate} has no versions {missing} to {through}; its versions must run \
                  from 1 without a gap"
             ),
-            Self::DuplicateVersion { aggregate, version } => write!(
-                f,
-                "{aggregate} has more than one version {version}"
-            ),
+            Self::DuplicateVersion { aggregate, version } => {
+                write!(f, "{aggregate} has more than one version {version}")
+            }
             Self::WithinCycle { period } => write!(
                 f,
                 "period {period} lies within itself through its chain of wider periods"
@@ -396,9 +395,9 @@ fn shared_keys<I: Ord + Copy>(
 }
 
 fn duplicate_names(ledger: &Ledger, found: &mut Vec<Inconsistency>) {
-    let subject_names = ledger.latest_subjects().flat_map(|subject| {
-        subject.names().map(move |name| (name.key(), subject.id()))
-    });
+    let subject_names = ledger
+        .latest_subjects()
+        .flat_map(|subject| subject.names().map(move |name| (name.key(), subject.id())));
     for (name, subjects) in shared_keys(subject_names) {
         found.push(Inconsistency::DuplicateSubjectName { name, subjects });
     }
@@ -452,10 +451,18 @@ fn claim_references(ledger: &Ledger, found: &mut Vec<Inconsistency>) {
         for claim in history.versions() {
             let (id, version) = (claim.id(), claim.version());
             for affair in claim.held().ground_affairs() {
-                found.extend(missing_affair(ledger, Referrer::ClaimGround(id, version), affair));
+                found.extend(missing_affair(
+                    ledger,
+                    Referrer::ClaimGround(id, version),
+                    affair,
+                ));
             }
             for &subject in claim.held().about() {
-                found.extend(missing_subject(ledger, Referrer::ClaimAbout(id, version), subject));
+                found.extend(missing_subject(
+                    ledger,
+                    Referrer::ClaimAbout(id, version),
+                    subject,
+                ));
             }
         }
         let latest = history.latest();
@@ -492,7 +499,11 @@ fn period_references(ledger: &Ledger, found: &mut Vec<Inconsistency>) {
             found.extend(missing_period(ledger, Referrer::PeriodWithin(id), within));
         }
         for &subject in period.subjects() {
-            found.extend(missing_subject(ledger, Referrer::PeriodSubject(id), subject));
+            found.extend(missing_subject(
+                ledger,
+                Referrer::PeriodSubject(id),
+                subject,
+            ));
         }
     }
 }
@@ -839,7 +850,10 @@ mod tests {
             name: key("p"),
             periods: vec![pid(1), pid(2)],
         };
-        assert_eq!(concerning(&found, ItemRef::Period(pid(1))), [shared_name.clone()]);
+        assert_eq!(
+            concerning(&found, ItemRef::Period(pid(1))),
+            std::slice::from_ref(&shared_name)
+        );
         assert_eq!(concerning(&found, ItemRef::Period(pid(2))), [shared_name]);
         assert!(concerning(&found, ItemRef::Subject(sid(9))).is_empty());
         let gap = Inconsistency::VersionGap {
@@ -851,7 +865,9 @@ mod tests {
         assert!(!gap.concerns(ItemRef::Claim(cid(3))));
         assert!(Inconsistency::ReplacementCycle { claim: cid(2) }.concerns(ItemRef::Claim(cid(2))));
         assert!(Inconsistency::WithinCycle { period: pid(2) }.concerns(ItemRef::Period(pid(2))));
-        assert!(Inconsistency::DuplicateAffair { affair: aid(4) }.concerns(ItemRef::Affair(aid(4))));
+        assert!(
+            Inconsistency::DuplicateAffair { affair: aid(4) }.concerns(ItemRef::Affair(aid(4)))
+        );
     }
 
     #[test]

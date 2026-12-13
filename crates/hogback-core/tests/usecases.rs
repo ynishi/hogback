@@ -4,16 +4,15 @@ use std::collections::BTreeSet;
 
 use hogback_core::app::{
     Book, ChangeClaim, ChangePeriod, ChangeSubject, ClaimChange, Filter, Journal, NewAffair,
-    NewClaim, NewPeriod, NewSubject, PeriodChange, Placing, Replace, Replaced, Shelf,
-    StoreError, SubjectChange, UseCaseError, Written, add_subject, change_claim, change_period,
-    change_subject, check_ledger, make_period, place_affair, read_book, replace_claim,
-    write_affair, write_claim,
+    NewClaim, NewPeriod, NewSubject, PeriodChange, Placing, Replace, Replaced, Shelf, StoreError,
+    SubjectChange, UseCaseError, Written, add_subject, change_claim, change_period, change_subject,
+    check_ledger, make_period, place_affair, read_book, replace_claim, write_affair, write_claim,
 };
 use hogback_core::domain::{
     Affair, AffairError, AffairId, AggregateRef, Body, ChainEnd, ChangeKind, Claim, ClaimError,
     ClaimId, Classification, Ground, Held, Inconsistency, Label, Name, PeriodError, PeriodId,
-    PeriodState, Placement, PlacementId, Presence, Reason, Referrer, Subject, SubjectError,
-    SubjectId, Timestamp, Version,
+    PeriodState, Placement, PlacementError, PlacementId, Presence, Reason, Referrer, Subject,
+    SubjectError, SubjectId, Timestamp, Version,
 };
 use hogback_core::infra::memory::{FixedClock, MemoryLedger, SequenceIds};
 
@@ -57,7 +56,10 @@ fn held(text: &str, about: SubjectId, grounds: &[AffairId]) -> Held {
         BTreeSet::from([about]),
         None,
         Body::new(text).unwrap(),
-        grounds.iter().map(|&affair| Ground::Affair(affair)).collect(),
+        grounds
+            .iter()
+            .map(|&affair| Ground::Affair(affair))
+            .collect(),
     )
     .unwrap()
 }
@@ -179,12 +181,7 @@ impl World {
         self.replacing(old, expected, held).map(|_| ())
     }
 
-    fn replacing(
-        &self,
-        old: ClaimId,
-        expected: u32,
-        held: Held,
-    ) -> Result<Replaced, UseCaseError> {
+    fn replacing(&self, old: ClaimId, expected: u32, held: Held) -> Result<Replaced, UseCaseError> {
         let input = Replace {
             old,
             expected: version(expected),
@@ -217,7 +214,12 @@ fn an_affair_is_written_with_its_placements() {
     assert_eq!(written.placements.len(), 2);
     let id = written.affair.id();
     assert!(written.placements.iter().all(|p| p.affair() == id));
-    assert!(written.placements.iter().all(|p| p.at() == written.affair.at()));
+    assert!(
+        written
+            .placements
+            .iter()
+            .all(|p| p.at() == written.affair.at())
+    );
     let book = w.book();
     let view = book.affair(id).unwrap();
     assert_eq!(view.periods.len(), 2);
@@ -240,7 +242,12 @@ fn a_refused_affair_writes_nothing() {
 
     let no_period = PeriodId::from_u128(999);
     let refused = w.affair(new_affair("x", &[ann], &[], &[no_period]));
-    assert_eq!(refused, Err(UseCaseError::NoSuchPeriod { period: no_period }));
+    assert_eq!(
+        refused,
+        Err(UseCaseError::Placement(PlacementError::UnknownPeriod {
+            missing: no_period
+        }))
+    );
 
     let no_subject = SubjectId::from_u128(998);
     let refused = w.affair(new_affair("x", &[no_subject], &[], &[]));
@@ -409,10 +416,7 @@ fn retiring_into_a_missing_claim_or_into_itself_writes_nothing() {
     let refused = w.change(claim, 1, retire("wrong", Some(missing)));
     assert_eq!(
         refused,
-        Err(UseCaseError::NoSuchReplacement {
-            claim,
-            into: missing
-        })
+        Err(UseCaseError::Claim(ClaimError::UnknownClaim { missing }))
     );
 
     let refused = w.change(claim, 1, retire("wrong", Some(claim)));
@@ -602,14 +606,19 @@ fn refused_period_changes_write_nothing() {
     let refused = w.change_period(first, 1, change);
     assert_eq!(
         refused,
-        Err(UseCaseError::NoSuchSubject {
-            subject: no_subject
-        })
+        Err(UseCaseError::Period(PeriodError::UnknownSubject {
+            missing: no_subject
+        }))
     );
 
     let no_period = PeriodId::from_u128(998);
     let refused = w.change_period(first, 1, PeriodChange::PlaceWithin(no_period));
-    assert_eq!(refused, Err(UseCaseError::NoSuchPeriod { period: no_period }));
+    assert_eq!(
+        refused,
+        Err(UseCaseError::Period(PeriodError::UnknownPeriod {
+            missing: no_period
+        }))
+    );
 
     let refused = w.change_period(first, 2, PeriodChange::Open);
     assert!(matches!(refused, Err(UseCaseError::Stale { .. })));
@@ -665,15 +674,20 @@ fn making_a_period_checks_its_name_subjects_and_wider_period() {
 
     let no_period = PeriodId::from_u128(999);
     let refused = new_period("new", BTreeSet::new(), Some(no_period));
-    assert_eq!(refused, Err(UseCaseError::NoSuchPeriod { period: no_period }));
+    assert_eq!(
+        refused,
+        Err(UseCaseError::Period(PeriodError::UnknownPeriod {
+            missing: no_period
+        }))
+    );
 
     let no_subject = SubjectId::from_u128(998);
     let refused = new_period("new", BTreeSet::from([no_subject]), None);
     assert_eq!(
         refused,
-        Err(UseCaseError::NoSuchSubject {
-            subject: no_subject
-        })
+        Err(UseCaseError::Period(PeriodError::UnknownSubject {
+            missing: no_subject
+        }))
     );
 
     assert_eq!(w.writes(), before);
@@ -811,7 +825,12 @@ fn check_lists_every_problem_not_only_the_first() {
 
     let report = check_ledger(&w.store).unwrap();
 
-    assert_eq!(report.inconsistencies.len(), 2, "{:?}", report.inconsistencies);
+    assert_eq!(
+        report.inconsistencies.len(),
+        2,
+        "{:?}",
+        report.inconsistencies
+    );
     assert!(matches!(
         report.inconsistencies[0],
         Inconsistency::DuplicateSubjectName { .. }

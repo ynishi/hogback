@@ -83,12 +83,11 @@ fn make(at: &Session, new: NewPeriod, open: bool) -> Result<View, CliError> {
             expected: made.version(),
             change: PeriodChange::Open,
         };
-        let opened = change_period(&at.ledger, opening).map_err(|source| {
-            CliError::MadeNotOpened {
+        let opened =
+            change_period(&at.ledger, opening).map_err(|source| CliError::MadeNotOpened {
                 period: made.id(),
                 source: Box::new(source),
-            }
-        })?;
+            })?;
         written.push(WrittenItem::period(&opened));
     }
     Ok(View::Written(Written::new(written)))
@@ -120,7 +119,9 @@ fn change(
             change,
         },
     )?;
-    Ok(View::Written(Written::new(vec![WrittenItem::period(&next)])))
+    Ok(View::Written(Written::new(vec![WrittenItem::period(
+        &next,
+    )])))
 }
 
 fn list(at: &Session, open_only: bool) -> View {
@@ -147,5 +148,8 @@ fn show(at: &Session, text: &str) -> Result<View, CliError> {
         kind: "period",
         id: id.to_string(),
     })?;
-    Ok(View::Period(Box::new(PeriodShow::new(at.book.ledger(), &view))))
+    Ok(View::Period(Box::new(PeriodShow::new(
+        at.book.ledger(),
+        &view,
+    ))))
 }

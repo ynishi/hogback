@@ -62,7 +62,11 @@ impl Render for SubjectShow {
     fn render(&self, out: &mut Text) {
         self.subject.detail(out, 0);
         out.items(0, "versions", self.versions.iter().map(SubjectRow::line));
-        out.items(0, "claims about it", self.claims_about.iter().map(ClaimRow::line));
+        out.items(
+            0,
+            "claims about it",
+            self.claims_about.iter().map(ClaimRow::line),
+        );
     }
 }
 
@@ -267,7 +271,11 @@ impl ClaimShow {
                 .iter()
                 .map(|version| ClaimVersionView {
                     claim: ClaimRow::new(ledger, version.claim),
-                    changed: version.changed.iter().map(|&kind| change_word(kind)).collect(),
+                    changed: version
+                        .changed
+                        .iter()
+                        .map(|&kind| change_word(kind))
+                        .collect(),
                 })
                 .collect(),
             chain: ChainView {
@@ -292,13 +300,25 @@ fn change_word(kind: ChangeKind) -> &'static str {
 impl Render for ClaimShow {
     fn render(&self, out: &mut Text) {
         self.claim.detail(out, 0);
-        out.items(0, "versions", self.versions.iter().map(ClaimVersionView::line));
+        out.items(
+            0,
+            "versions",
+            self.versions.iter().map(ClaimVersionView::line),
+        );
         out.line(0, "chain:");
         for step in &self.chain.steps {
             out.line(1, &step.line());
         }
-        out.field(1, "ends", &format!("{} {}", self.chain.end, self.chain.end_claim));
+        out.field(
+            1,
+            "ends",
+            &format!("{} {}", self.chain.end, self.chain.end_claim),
+        );
         out.items(0, "replaced", self.replaced.iter().map(ClaimRow::line));
-        out.items(0, "scene of its grounds", self.scene.iter().map(Present::line));
+        out.items(
+            0,
+            "scene of its grounds",
+            self.scene.iter().map(Present::line),
+        );
     }
 }

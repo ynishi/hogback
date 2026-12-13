@@ -70,7 +70,12 @@ fn one(claim: &Claim) -> View {
 
 fn write(at: &Session, file: &Path) -> Result<View, CliError> {
     let form: ClaimForm = input::read_form(file, "a claim")?;
-    let claim = write_claim(&at.ledger, &SystemClock, &UuidIds, form.new_claim(&at.book)?)?;
+    let claim = write_claim(
+        &at.ledger,
+        &SystemClock,
+        &UuidIds,
+        form.new_claim(&at.book)?,
+    )?;
     Ok(one(&claim))
 }
 
@@ -142,5 +147,8 @@ fn show(at: &Session, text: &str) -> Result<View, CliError> {
         kind: "claim",
         id: id.to_string(),
     })?;
-    Ok(View::Claim(Box::new(ClaimShow::new(at.book.ledger(), &view))))
+    Ok(View::Claim(Box::new(ClaimShow::new(
+        at.book.ledger(),
+        &view,
+    ))))
 }

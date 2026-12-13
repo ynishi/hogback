@@ -133,7 +133,11 @@ impl Render for Overview {
             out.line(1, &claim.line());
         }
         out.items(0, "counts", self.counts.lines());
-        out.items(0, "unreadable", self.unreadable.iter().map(UnreadableView::line));
+        out.items(
+            0,
+            "unreadable",
+            self.unreadable.iter().map(UnreadableView::line),
+        );
     }
 }
 

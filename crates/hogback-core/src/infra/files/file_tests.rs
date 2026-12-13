@@ -66,7 +66,10 @@ fn copy_missing(from: &Path, to: &Path) {
 }
 
 fn locations(unreadable: &[Unreadable]) -> Vec<&str> {
-    unreadable.iter().map(|item| item.location.as_str()).collect()
+    unreadable
+        .iter()
+        .map(|item| item.location.as_str())
+        .collect()
 }
 
 #[test]
@@ -75,7 +78,10 @@ fn create_makes_the_marker_and_the_directories() {
     let root = dir.path().join("new").join("ledger");
     let ledger = FileLedger::create(&root).unwrap();
     assert_eq!(ledger.root(), root.as_path());
-    assert_eq!(fs::read_to_string(root.join("hogback.toml")).unwrap(), "format = 1\n");
+    assert_eq!(
+        fs::read_to_string(root.join("hogback.toml")).unwrap(),
+        "format = 1\n"
+    );
     for name in ["affairs", "placements", "claims", "periods", "subjects"] {
         assert!(root.join(name).is_dir(), "{name}");
     }
@@ -91,17 +97,26 @@ fn create_refuses_a_ledger_a_foreign_directory_and_a_file() {
     let foreign = dir.path().join("foreign");
     fs::create_dir(&foreign).unwrap();
     fs::write(foreign.join("notes.txt"), "mine").unwrap();
-    assert!(matches!(FileLedger::create(&foreign), Err(LedgerError::NotEmpty { .. })));
+    assert!(matches!(
+        FileLedger::create(&foreign),
+        Err(LedgerError::NotEmpty { .. })
+    ));
     assert_eq!(fs::read_dir(foreign).unwrap().count(), 1);
     let file = dir.path().join("file");
     fs::write(&file, "").unwrap();
-    assert!(matches!(FileLedger::create(&file), Err(LedgerError::NotADirectory { .. })));
+    assert!(matches!(
+        FileLedger::create(&file),
+        Err(LedgerError::NotADirectory { .. })
+    ));
 }
 
 #[test]
 fn open_refuses_what_is_not_a_ledger_of_format_one() {
     let dir = tempfile::tempdir().unwrap();
-    assert!(matches!(FileLedger::open(dir.path()), Err(LedgerError::NotALedger { .. })));
+    assert!(matches!(
+        FileLedger::open(dir.path()),
+        Err(LedgerError::NotALedger { .. })
+    ));
     assert!(matches!(
         FileLedger::open(&dir.path().join("absent")),
         Err(LedgerError::NotALedger { .. })
@@ -112,10 +127,17 @@ fn open_refuses_what_is_not_a_ledger_of_format_one() {
         FileLedger::open(dir.path()),
         Err(LedgerError::UnknownFormat { found: 2, .. })
     ));
-    for broken in ["format = \"one\"\n", "format = 1\nowner = \"me\"\n", "<<<<<<< ours\n"] {
+    for broken in [
+        "format = \"one\"\n",
+        "format = 1\nowner = \"me\"\n",
+        "<<<<<<< ours\n",
+    ] {
         fs::write(&marker, broken).unwrap();
         let opened = FileLedger::open(dir.path());
-        assert!(matches!(opened, Err(LedgerError::UnreadableMarker { .. })), "{broken}");
+        assert!(
+            matches!(opened, Err(LedgerError::UnreadableMarker { .. })),
+            "{broken}"
+        );
     }
     fs::write(marker, "format = 1\n").unwrap();
     assert!(FileLedger::open(dir.path()).is_ok());
@@ -198,11 +220,17 @@ fn what_cannot_be_read_is_listed_and_the_rest_is_read() {
     let files = [
         (a(0x10), "id = [not toml".to_owned()),
         (a(0x11), format!("{affair_text}colour = \"red\"\n")),
-        (a(0x12), format!("<<<<<<< ours\n{affair_text}=======\n>>>>>>> theirs\n")),
+        (
+            a(0x12),
+            format!("<<<<<<< ours\n{affair_text}=======\n>>>>>>> theirs\n"),
+        ),
         (a(0x13), affair_text.clone()),
         (a(0x14), affair_text.replace("2026-12-12", "2026-02-30")),
         ("affairs/readme.md".to_owned(), "stray".to_owned()),
-        (format!("{claims}/3.toml"), encode(&claim_to_dto(&fx::claim_two())).unwrap()),
+        (
+            format!("{claims}/3.toml"),
+            encode(&claim_to_dto(&fx::claim_two())).unwrap(),
+        ),
         (format!("{claims}/01.toml"), "id = 1\n".to_owned()),
         ("claims/stray.toml".to_owned(), "a file".to_owned()),
         ("notes.txt".to_owned(), "not a ledger file".to_owned()),
@@ -243,7 +271,11 @@ fn hidden_files_are_skipped_and_missing_directories_are_empty() {
     write_sample(&ledger);
     let root = ledger.root();
     fs::write(root.join("affairs/.1.toml.4711.0.tmp"), "half").unwrap();
-    fs::write(root.join(format!("claims/{}/.3.toml.4711.1.tmp", fx::C2)), "half").unwrap();
+    fs::write(
+        root.join(format!("claims/{}/.3.toml.4711.1.tmp", fx::C2)),
+        "half",
+    )
+    .unwrap();
     fs::create_dir(root.join(".git")).unwrap();
     let reading = ledger.read().unwrap();
     assert_eq!(reading.unreadable, Vec::new());
@@ -309,7 +341,9 @@ fn the_next_version_written_on_both_copies_collides_on_one_path() {
         Shelf::<Claim>::add_version(copy, &first).unwrap();
     }
     Shelf::<Claim>::add_version(&ours, &fx::claim_two_retired()).unwrap();
-    let reworded = first.retagged(fx::at(fx::T1 + 9), fx::labels(&["policy"])).unwrap();
+    let reworded = first
+        .retagged(fx::at(fx::T1 + 9), fx::labels(&["policy"]))
+        .unwrap();
     Shelf::<Claim>::add_version(&theirs, &reworded).unwrap();
     let path = PathBuf::from(format!("claims/{}/2.toml", fx::C2));
     let ours_text = files_under(ours.root()).remove(&path).unwrap();

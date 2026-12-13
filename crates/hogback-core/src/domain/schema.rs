@@ -744,7 +744,8 @@ mod tests {
             true,
         )
         .unwrap();
-        let area = ClassificationRule::new(label("area"), Arity::Many, Allowed::Any, false).unwrap();
+        let area =
+            ClassificationRule::new(label("area"), Arity::Many, Allowed::Any, false).unwrap();
         let aims = BriefSection::new(
             Title::new("Where it is heading").unwrap(),
             label("kind"),

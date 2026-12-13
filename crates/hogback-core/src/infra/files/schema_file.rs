@@ -212,11 +212,7 @@ fn rule_from(dto: RuleDto) -> Result<ClassificationRule, SchemaFileError> {
 }
 
 fn section_from(dto: SectionDto) -> Result<BriefSection, SchemaFileError> {
-    let value = dto
-        .value
-        .as_deref()
-        .map(Label::new)
-        .transpose()?;
+    let value = dto.value.as_deref().map(Label::new).transpose()?;
     let order = match dto.order.as_deref() {
         Some(text) => Order::parse(text)?,
         None => Order::Newest,
@@ -336,7 +332,11 @@ mod tests {
         let written = ledger.write_schema(PROJECT_SCHEMA).unwrap();
         assert_eq!(ledger.read_schema().unwrap(), Some(written));
 
-        assert!(ledger.write_schema("name = \"x\"\nbrief_limit = 0\n").is_err());
+        assert!(
+            ledger
+                .write_schema("name = \"x\"\nbrief_limit = 0\n")
+                .is_err()
+        );
         assert_eq!(
             ledger.read_schema().unwrap().unwrap().name().as_str(),
             "project"

@@ -556,9 +556,9 @@ fn year_digits(piece: &str) -> Option<i32> {
         return None;
     }
     // At most 9999, so it fits.
-    piece
-        .bytes()
-        .try_fold(0_i32, |value, byte| Some(value * 10 + i32::from(digit(byte)?)))
+    piece.bytes().try_fold(0_i32, |value, byte| {
+        Some(value * 10 + i32::from(digit(byte)?))
+    })
 }
 
 /// Reads a month or a day: exactly two ASCII digits.
@@ -581,10 +581,7 @@ fn parse_moment(part: &str, whole: &str) -> Result<Moment, TimeError> {
         None => (part, false),
     };
     let mut pieces = date.split('-');
-    let year = pieces
-        .next()
-        .and_then(year_digits)
-        .ok_or_else(malformed)?;
+    let year = pieces.next().and_then(year_digits).ok_or_else(malformed)?;
     let part_of_date = |piece: Option<&str>| match piece {
         None => Ok(None),
         Some(piece) => two_digits(piece).map(Some).ok_or_else(malformed),

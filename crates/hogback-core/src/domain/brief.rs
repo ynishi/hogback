@@ -178,8 +178,7 @@ mod tests {
     }
 
     fn schema(sections: Vec<BriefSection>, brief_limit: usize) -> Schema {
-        let kind =
-            ClassificationRule::new(label("kind"), Arity::One, Allowed::Any, false).unwrap();
+        let kind = ClassificationRule::new(label("kind"), Arity::One, Allowed::Any, false).unwrap();
         Schema::new(SchemaParts {
             name: label("project"),
             rules: vec![kind],
@@ -222,7 +221,10 @@ mod tests {
     }
 
     fn ids(part: &BriefPart<'_>) -> Vec<u128> {
-        part.claims().iter().map(|claim| claim.id().as_u128()).collect()
+        part.claims()
+            .iter()
+            .map(|claim| claim.id().as_u128())
+            .collect()
     }
 
     #[test]

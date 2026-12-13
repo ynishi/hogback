@@ -144,7 +144,9 @@ fn sources_to_dto(sources: &BTreeSet<Source>) -> Vec<SourceDto> {
         .map(|source| SourceDto {
             kind: source.pointer().kind().as_str().to_owned(),
             target: source.pointer().target().to_owned(),
-            position: source.position().map(|position| position.as_str().to_owned()),
+            position: source
+                .position()
+                .map(|position| position.as_str().to_owned()),
         })
         .collect()
 }
@@ -297,7 +299,9 @@ fn claim_state_from(dto: &ClaimDto) -> Result<ClaimState, String> {
             Ok(ClaimState::Retired(Retirement::new(reason, into)))
         }
         ("retired", None) => Err(RETIRED_WITHOUT_REASON.to_owned()),
-        (other, _) => Err(format!("`state` is `{other}`: write `current` or `retired`")),
+        (other, _) => Err(format!(
+            "`state` is `{other}`: write `current` or `retired`"
+        )),
     }
 }
 
@@ -529,10 +533,18 @@ mod tests {
         let current = claim_to_dto(&fx::sample().claims[0]);
         let mut with_reason = current.clone();
         with_reason.reason = Some("why".to_owned());
-        assert!(claim_from_dto(with_reason).unwrap_err().contains("current claim"));
+        assert!(
+            claim_from_dto(with_reason)
+                .unwrap_err()
+                .contains("current claim")
+        );
         let mut retired_without_reason = current.clone();
         retired_without_reason.state = "retired".to_owned();
-        assert!(claim_from_dto(retired_without_reason).unwrap_err().contains("reason"));
+        assert!(
+            claim_from_dto(retired_without_reason)
+                .unwrap_err()
+                .contains("reason")
+        );
         let mut unknown = current;
         unknown.state = "gone".to_owned();
         assert!(claim_from_dto(unknown).unwrap_err().contains("`state`"));
@@ -557,6 +569,10 @@ mod tests {
         let extra = format!("{text}colour = \"red\"\n");
         assert!(decode::<SubjectDto>(&extra).unwrap_err().contains("colour"));
         let conflicted = format!("<<<<<<< ours\n{text}=======\n{text}>>>>>>> theirs\n");
-        assert!(decode::<SubjectDto>(&conflicted).unwrap_err().contains("conflict"));
+        assert!(
+            decode::<SubjectDto>(&conflicted)
+                .unwrap_err()
+                .contains("conflict")
+        );
     }
 }

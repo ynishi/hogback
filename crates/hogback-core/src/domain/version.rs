@@ -148,7 +148,13 @@ mod tests {
         assert_eq!(Version::missing_between(None, v(1)), None);
         assert_eq!(Version::missing_between(None, v(3)), Some((v(1), v(2))));
         assert_eq!(Version::missing_between(Some(v(1)), v(2)), None);
-        assert_eq!(Version::missing_between(Some(v(3)), v(6)), Some((v(4), v(5))));
-        assert_eq!(Version::missing_between(Some(v(u32::MAX)), v(u32::MAX)), None);
+        assert_eq!(
+            Version::missing_between(Some(v(3)), v(6)),
+            Some((v(4), v(5)))
+        );
+        assert_eq!(
+            Version::missing_between(Some(v(u32::MAX)), v(u32::MAX)),
+            None
+        );
     }
 }

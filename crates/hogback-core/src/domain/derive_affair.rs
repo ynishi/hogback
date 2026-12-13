@@ -192,7 +192,11 @@ mod tests {
     #[test]
     fn referred_back_by_in_reading_order() {
         let ledger = ledger_of(
-            vec![affair(1, &[], &[]), affair(3, &[], &[1]), affair(2, &[], &[1])],
+            vec![
+                affair(1, &[], &[]),
+                affair(3, &[], &[1]),
+                affair(2, &[], &[1]),
+            ],
             vec![],
             vec![],
             vec![],

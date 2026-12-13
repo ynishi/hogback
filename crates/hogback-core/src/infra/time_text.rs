@@ -70,7 +70,10 @@ pub fn format(ts: Timestamp) -> String {
     let minutes = within_day % MILLIS_PER_HOUR / MILLIS_PER_MINUTE;
     let seconds = within_day % MILLIS_PER_MINUTE / MILLIS_PER_SECOND;
     let millis = within_day % MILLIS_PER_SECOND;
-    format!("{}T{hours:02}:{minutes:02}:{seconds:02}.{millis:03}Z", ts.day())
+    format!(
+        "{}T{hours:02}:{minutes:02}:{seconds:02}.{millis:03}Z",
+        ts.day()
+    )
 }
 
 /// Reads RFC 3339 UTC text, `YYYY-MM-DDTHH:MM:SS.mmmZ` or
@@ -149,7 +152,11 @@ fn digits(piece: &str, len: usize) -> Option<u16> {
     if len > 4 || piece.len() != len || !piece.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    Some(piece.bytes().fold(0_u16, |acc, b| acc * 10 + u16::from(b - b'0')))
+    Some(
+        piece
+            .bytes()
+            .fold(0_u16, |acc, b| acc * 10 + u16::from(b - b'0')),
+    )
 }
 
 /// Reads exactly two ASCII digits.
@@ -189,7 +196,10 @@ mod tests {
             format(ts(1_797_120_000_000 + 4 * 3_600_000 + 5 * 60_000 + 6_789)),
             "2026-12-13T04:05:06.789Z"
         );
-        assert_eq!(format(ts(Timestamp::MAX_MILLIS)), "9999-12-31T23:59:59.999Z");
+        assert_eq!(
+            format(ts(Timestamp::MAX_MILLIS)),
+            "9999-12-31T23:59:59.999Z"
+        );
     }
 
     #[test]

@@ -355,6 +355,9 @@ mod tests {
         assert_eq!(ids(claims_about(&ledger, sid(2))), [cid(3)]);
         assert_eq!(ids(claims_classified(&ledger, &kind)), [cid(1), cid(2)]);
         assert_eq!(ids(claims_tagged(&ledger, &tag)), [cid(1)]);
-        assert_eq!(count_by_classification(&ledger), BTreeMap::from([(kind, 1)]));
+        assert_eq!(
+            count_by_classification(&ledger),
+            BTreeMap::from([(kind, 1)])
+        );
     }
 }

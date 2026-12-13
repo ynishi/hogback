@@ -490,7 +490,10 @@ mod tests {
             name_owners(&all, &name("ada")),
             [SubjectId::from_u128(1), SubjectId::from_u128(3)]
         );
-        assert_eq!(name_owner(&all, &name("ada")), Some(SubjectId::from_u128(1)));
+        assert_eq!(
+            name_owner(&all, &name("ada")),
+            Some(SubjectId::from_u128(1))
+        );
         assert!(name_owners(&all, &name("Turing")).is_empty());
     }
 

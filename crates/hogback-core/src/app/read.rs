@@ -57,10 +57,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::domain::{
     Affair, AffairId, Chain, ChangeKind, Claim, ClaimId, Classification, History, Label, Ledger,
     OpenPeriod, Period, PeriodId, Presence, Span, Subject, SubjectId, chain_from, claims_about,
-    claims_classified, claims_standing_on, claims_tagged, count_by_classification,
-    current_claims, held_affairs, held_affairs_with_inner, looked_back_by, never_stood_on,
-    open_periods, periods_of, present_at, referred_back_by, replaced_by_this, retired_claims,
-    scene, scene_of_grounds, span,
+    claims_classified, claims_standing_on, claims_tagged, count_by_classification, current_claims,
+    held_affairs, held_affairs_with_inner, looked_back_by, never_stood_on, open_periods,
+    periods_of, present_at, referred_back_by, replaced_by_this, retired_claims, scene,
+    scene_of_grounds, span,
 };
 
 use super::ports::{ReadBook, Reading, StoreError, Unreadable};
@@ -82,7 +82,9 @@ pub struct Filter {
 impl Filter {
     /// The affairs of `affairs` that pass, in the order given.
     fn affairs<'a>(&self, ledger: &'a Ledger, affairs: Vec<&'a Affair>) -> Vec<&'a Affair> {
-        let held = self.period.map(|period| affair_ids(&held_affairs(ledger, period)));
+        let held = self
+            .period
+            .map(|period| affair_ids(&held_affairs(ledger, period)));
         affairs
             .into_iter()
             .filter(|affair| admits(held.as_ref(), &affair.id()))
@@ -95,7 +97,9 @@ impl Filter {
 
     /// The claims of `claims` that pass, in the order given.
     fn claims<'a>(&self, ledger: &'a Ledger, claims: Vec<&'a Claim>) -> Vec<&'a Claim> {
-        let about = self.subject.map(|subject| claim_ids(&claims_about(ledger, subject)));
+        let about = self
+            .subject
+            .map(|subject| claim_ids(&claims_about(ledger, subject)));
         let classified = self
             .classification
             .as_ref()
@@ -104,7 +108,9 @@ impl Filter {
             .tag
             .as_ref()
             .map(|tag| claim_ids(&claims_tagged(ledger, tag)));
-        let held = self.period.map(|period| affair_ids(&held_affairs(ledger, period)));
+        let held = self
+            .period
+            .map(|period| affair_ids(&held_affairs(ledger, period)));
         claims
             .into_iter()
             .filter(|claim| {
@@ -114,7 +120,10 @@ impl Filter {
             })
             .filter(|claim| {
                 held.as_ref().is_none_or(|held| {
-                    claim.held().ground_affairs().any(|affair| held.contains(&affair))
+                    claim
+                        .held()
+                        .ground_affairs()
+                        .any(|affair| held.contains(&affair))
                 })
             })
             .collect()
@@ -340,7 +349,9 @@ impl Book {
         Some(PeriodView {
             latest,
             versions: history.versions().collect(),
-            wider: latest.within().and_then(|wider| ledger.latest_period(wider)),
+            wider: latest
+                .within()
+                .and_then(|wider| ledger.latest_period(wider)),
             inner: ledger
                 .latest_periods()
                 .filter(|period| period.within() == Some(id))

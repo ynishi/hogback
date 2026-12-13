@@ -24,8 +24,8 @@ use serde::de::DeserializeOwned;
 
 use hogback_core::app::{Book, NewAffair, NewClaim};
 use hogback_core::domain::{
-    Body, Classification, Ground, Held, Label, OccurredOn, Pointer, PointerKind, Position,
-    Reason, Source, Title, Word, WordText,
+    Body, Classification, Ground, Held, Label, OccurredOn, Pointer, PointerKind, Position, Reason,
+    Source, Title, Word, WordText,
 };
 
 use crate::cli::Pair;

@@ -548,7 +548,13 @@ mod tests {
     #[test]
     fn within_itself_is_refused() {
         assert_eq!(
-            Period::new(pid(1), name("A"), BTreeSet::new(), BTreeSet::new(), Some(pid(1))),
+            Period::new(
+                pid(1),
+                name("A"),
+                BTreeSet::new(),
+                BTreeSet::new(),
+                Some(pid(1))
+            ),
             Err(PeriodError::WithinItself { period: pid(1) })
         );
         assert!(
@@ -687,10 +693,19 @@ mod tests {
         let s = SubjectId::from_u128;
         let subjects = BTreeSet::from([s(1)]);
         let periods = BTreeSet::from([pid(2)]);
-        assert!(check_period_refs(&BTreeSet::from([s(1)]), Some(pid(2)), &subjects, &periods).is_ok());
-        assert!(check_period_refs(&BTreeSet::new(), None, &BTreeSet::new(), &BTreeSet::new()).is_ok());
+        assert!(
+            check_period_refs(&BTreeSet::from([s(1)]), Some(pid(2)), &subjects, &periods).is_ok()
+        );
+        assert!(
+            check_period_refs(&BTreeSet::new(), None, &BTreeSet::new(), &BTreeSet::new()).is_ok()
+        );
         assert_eq!(
-            check_period_refs(&BTreeSet::from([s(1), s(9)]), Some(pid(8)), &subjects, &periods),
+            check_period_refs(
+                &BTreeSet::from([s(1), s(9)]),
+                Some(pid(8)),
+                &subjects,
+                &periods
+            ),
             Err(PeriodError::UnknownSubject { missing: s(9) })
         );
         assert_eq!(

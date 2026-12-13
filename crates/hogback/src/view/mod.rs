@@ -223,11 +223,7 @@ impl WrittenItem {
 
     /// A version of a subject.
     pub fn subject(subject: &Subject) -> WrittenItem {
-        Self::versioned(
-            "subject",
-            subject.id().to_string(),
-            subject.version().get(),
-        )
+        Self::versioned("subject", subject.id().to_string(), subject.version().get())
     }
 
     /// A version of a period.

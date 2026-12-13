@@ -91,7 +91,10 @@ pub(crate) fn claim_two() -> Claim {
         Body::new("A release is cut from the main branch.").unwrap(),
         BTreeSet::from([
             Ground::Affair(A1),
-            Ground::Pointer(pointer(PointerKind::Url, "https://example.org/release-policy")),
+            Ground::Pointer(pointer(
+                PointerKind::Url,
+                "https://example.org/release-policy",
+            )),
         ]),
     )
     .unwrap();

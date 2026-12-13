@@ -175,7 +175,9 @@ impl MemoryLedger {
         shelf: fn(&State) -> &BTreeMap<T::Id, Vec<T>>,
     ) -> Option<Version> {
         let state = self.state.borrow();
-        shelf(&state).get(&id).and_then(|found| latest_of(found.as_slice()))
+        shelf(&state)
+            .get(&id)
+            .and_then(|found| latest_of(found.as_slice()))
     }
 }
 

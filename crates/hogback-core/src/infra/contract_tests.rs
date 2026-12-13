@@ -4,7 +4,9 @@
 use std::collections::BTreeSet;
 
 use crate::app::ports::{AggregateKind, Journal, ReadBook, RecordKind, Shelf, Store, StoreError};
-use crate::domain::{Affair, AffairDraft, Body, Claim, Ledger, Period, Placement, Subject, Version};
+use crate::domain::{
+    Affair, AffairDraft, Body, Claim, Ledger, Period, Placement, Subject, Version,
+};
 
 use super::test_fixtures::{self as fx, Sample};
 use super::{FileLedger, MemoryLedger};
@@ -81,8 +83,8 @@ fn shelf_refuses_version_one_twice<S: Store>(store: &S) {
     let clash = Err(StoreError::VersionClash {
         kind: AggregateKind::Claim,
         id: fx::C2.to_string(),
-        offered: 1,
-        latest: 1,
+        offered: Version::FIRST,
+        latest: Some(Version::FIRST),
     });
     assert_eq!(Shelf::<Claim>::add_version(store, &claim), clash);
     let subject = fx::subject_one();
@@ -90,8 +92,8 @@ fn shelf_refuses_version_one_twice<S: Store>(store: &S) {
     let clash = Err(StoreError::VersionClash {
         kind: AggregateKind::Subject,
         id: fx::S1.to_string(),
-        offered: 1,
-        latest: 1,
+        offered: Version::FIRST,
+        latest: Some(Version::FIRST),
     });
     assert_eq!(Shelf::<Subject>::add_version(store, &subject), clash);
     let ledger = read_clean(store);
@@ -103,12 +105,13 @@ fn shelf_refuses_a_skipped_version<S: Store>(store: &S) {
     let first = fx::period_three();
     let second = first.opened().unwrap();
     let third = second.closed().unwrap();
-    let clash = |offered, latest| {
+    // 0 stands for "not in the ledger yet".
+    let clash = |offered: u32, latest: u32| {
         Err(StoreError::VersionClash {
             kind: AggregateKind::Period,
             id: fx::P3.to_string(),
-            offered,
-            latest,
+            offered: Version::new(offered).unwrap(),
+            latest: Version::new(latest).ok(),
         })
     };
     assert_eq!(Shelf::<Period>::add_version(store, &second), clash(2, 0));
@@ -127,14 +130,26 @@ fn latest_version_follows_the_versions<S: Store>(store: &S) {
     assert_eq!(Shelf::<Period>::latest_version(store, fx::P3), Ok(None));
     assert_eq!(Shelf::<Subject>::latest_version(store, fx::S1), Ok(None));
     Shelf::<Claim>::add_version(store, &fx::claim_two()).unwrap();
-    assert_eq!(Shelf::<Claim>::latest_version(store, fx::C2), Ok(Some(Version::FIRST)));
+    assert_eq!(
+        Shelf::<Claim>::latest_version(store, fx::C2),
+        Ok(Some(Version::FIRST))
+    );
     Shelf::<Claim>::add_version(store, &fx::claim_two_retired()).unwrap();
-    assert_eq!(Shelf::<Claim>::latest_version(store, fx::C2), Ok(Some(second)));
+    assert_eq!(
+        Shelf::<Claim>::latest_version(store, fx::C2),
+        Ok(Some(second))
+    );
     assert_eq!(Shelf::<Claim>::latest_version(store, fx::C4), Ok(None));
     Shelf::<Period>::add_version(store, &fx::period_three()).unwrap();
-    assert_eq!(Shelf::<Period>::latest_version(store, fx::P3), Ok(Some(Version::FIRST)));
+    assert_eq!(
+        Shelf::<Period>::latest_version(store, fx::P3),
+        Ok(Some(Version::FIRST))
+    );
     Shelf::<Subject>::add_version(store, &fx::subject_one()).unwrap();
-    assert_eq!(Shelf::<Subject>::latest_version(store, fx::S1), Ok(Some(Version::FIRST)));
+    assert_eq!(
+        Shelf::<Subject>::latest_version(store, fx::S1),
+        Ok(Some(Version::FIRST))
+    );
 }
 
 fn an_empty_ledger_reads_as_empty<S: Store>(store: &S) {

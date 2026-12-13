@@ -84,20 +84,19 @@ pub mod schema;
 pub use affair::{NewAffair, Placing, Written, place_affair, write_affair};
 pub use check::{Report, check_ledger};
 pub use claim::{
-    ChangeClaim, ClaimChange, NewClaim, Replace, Replaced, change_claim, replace_claim,
-    write_claim,
+    ChangeClaim, ClaimChange, NewClaim, Replace, Replaced, change_claim, replace_claim, write_claim,
 };
 pub use error::UseCaseError;
 pub use naming::{
-    ChangePeriod, ChangeSubject, NewPeriod, NewSubject, PeriodChange, SubjectChange,
-    add_subject, change_period, change_subject, make_period,
+    ChangePeriod, ChangeSubject, NewPeriod, NewSubject, PeriodChange, SubjectChange, add_subject,
+    change_period, change_subject, make_period,
 };
 pub use ports::*;
+pub use read::{
+    AffairView, Book, ClaimVersion, ClaimView, Filter, PeriodView, SubjectView, read_book,
+};
 pub use schema::{
     InSchemaError, SchemaReport, add_subject_in_schema, brief_of, change_claim_in_schema,
     change_period_in_schema, change_subject_in_schema, check_schema, make_period_in_schema,
     replace_claim_in_schema, write_affair_in_schema, write_claim_in_schema,
-};
-pub use read::{
-    AffairView, Book, ClaimVersion, ClaimView, Filter, PeriodView, SubjectView, read_book,
 };

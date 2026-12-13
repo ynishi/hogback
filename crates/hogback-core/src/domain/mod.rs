@@ -49,7 +49,7 @@
 //! | [`id`] | the ids of affairs, claims, periods, subjects, placements, and prefixes of ids |
 //! | [`text`] | checked texts: names and their keys, bodies, titles, reasons, labels |
 //! | [`time`] | the time of writing, the day something happened, the reading order |
-//! | [`pointer`] | pointers to things kept outside, and the sources of affairs |
+//! | [`mod@pointer`] | pointers to things kept outside, and the sources of affairs |
 //! | [`tagging`] | classifications and words, carried and not interpreted |
 //! | [`version`] | version numbers of aggregates |
 //! | [`subject`] | subjects, and the rule that a name refers to one subject |
@@ -90,10 +90,6 @@ pub mod version;
 
 pub use affair::{Affair, AffairDraft, AffairError};
 pub use brief::{Brief, BriefPart, brief};
-pub use schema::{
-    Allowed, Arity, BriefSection, ClassificationRule, Order, Schema, SchemaError, SchemaFinding,
-    SchemaItem, SchemaParts, Violation, find_violations,
-};
 pub use claim::{
     ChangeKind, Claim, ClaimError, ClaimState, Ground, Held, Retirement, check_grounds,
     check_replacement_acyclic, check_replacement_known,
@@ -120,6 +116,10 @@ pub use period::{
 };
 pub use placement::{Placement, PlacementError, check_placement_refs};
 pub use pointer::{Pointer, PointerError, PointerKind, Position, Source};
+pub use schema::{
+    Allowed, Arity, BriefSection, ClassificationRule, Order, Schema, SchemaError, SchemaFinding,
+    SchemaItem, SchemaParts, Violation, find_violations,
+};
 pub use subject::{Subject, SubjectError, check_name_free, name_owner, name_owners};
 pub use tagging::{Classification, Word, WordText};
 pub use text::{Body, Label, Name, NameKey, Reason, TextError, TextKind, Title};

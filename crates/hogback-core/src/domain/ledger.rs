@@ -380,7 +380,11 @@ pub(crate) mod tests {
             about.iter().copied().map(sid).collect(),
             None,
             Body::new("a claim").unwrap(),
-            grounds.iter().copied().map(|n| Ground::Affair(aid(n))).collect(),
+            grounds
+                .iter()
+                .copied()
+                .map(|n| Ground::Affair(aid(n)))
+                .collect(),
         )
         .unwrap()
     }

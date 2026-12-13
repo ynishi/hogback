@@ -133,7 +133,9 @@ impl SourceView {
     fn new(source: &Source) -> SourceView {
         SourceView {
             pointer: PointerView::new(source.pointer()),
-            position: source.position().map(|position| position.as_str().to_owned()),
+            position: source
+                .position()
+                .map(|position| position.as_str().to_owned()),
         }
     }
 
@@ -173,7 +175,10 @@ impl GroundView {
 
 /// The first line of a text, for listings.
 fn first_line(text: &str) -> &str {
-    text.lines().find(|line| !line.trim().is_empty()).unwrap_or("").trim()
+    text.lines()
+        .find(|line| !line.trim().is_empty())
+        .unwrap_or("")
+        .trim()
 }
 
 /// One version of a subject.
@@ -193,7 +198,11 @@ impl SubjectRow {
             id: subject.id().to_string(),
             version: subject.version().get(),
             name: subject.name().to_string(),
-            other_names: subject.other_names().iter().map(ToString::to_string).collect(),
+            other_names: subject
+                .other_names()
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
             marks: subject.marks().iter().map(ToString::to_string).collect(),
         }
     }
@@ -262,7 +271,11 @@ impl PeriodRow {
         if let Some(within) = &self.within {
             out.field(indent + 1, "within", &within.line());
         }
-        out.items(indent + 1, "subjects", self.subjects.iter().map(Named::line));
+        out.items(
+            indent + 1,
+            "subjects",
+            self.subjects.iter().map(Named::line),
+        );
         out.items(indent + 1, "words", self.words.iter().map(WordView::line));
     }
 }
@@ -321,7 +334,11 @@ impl AffairRow {
         out.items(indent + 1, "about", self.about.iter().map(Named::line));
         out.items(indent + 1, "words", self.words.iter().map(WordView::line));
         out.items(indent + 1, "refs", self.refs.iter().cloned());
-        out.items(indent + 1, "sources", self.sources.iter().map(SourceView::line));
+        out.items(
+            indent + 1,
+            "sources",
+            self.sources.iter().map(SourceView::line),
+        );
         out.block(indent + 1, "body", &self.body);
     }
 }
@@ -402,10 +419,7 @@ impl ClaimRow {
             Some(title) => title.as_str(),
             None => first_line(&self.body),
         };
-        format!(
-            "{}  v{}  {}  {headline}",
-            self.id, self.version, self.state
-        )
+        format!("{}  v{}  {}  {headline}", self.id, self.version, self.state)
     }
 
     /// The indented detail.
@@ -426,7 +440,11 @@ impl ClaimRow {
         out.items(indent + 1, "about", self.about.iter().map(Named::line));
         out.joined(indent + 1, "classifications", &self.classifications);
         out.joined(indent + 1, "tags", &self.tags);
-        out.items(indent + 1, "grounds", self.grounds.iter().map(GroundView::line));
+        out.items(
+            indent + 1,
+            "grounds",
+            self.grounds.iter().map(GroundView::line),
+        );
         out.block(indent + 1, "body", &self.body);
     }
 }

@@ -435,7 +435,12 @@ impl Claim {
         if self.state.is_current() {
             return Err(ClaimError::NotRetired { claim: self.id });
         }
-        self.next(at, self.held.clone(), self.tags.clone(), ClaimState::Current)
+        self.next(
+            at,
+            self.held.clone(),
+            self.tags.clone(),
+            ClaimState::Current,
+        )
     }
 
     fn next(
@@ -554,7 +559,12 @@ pub fn check_replacement_acyclic<'a>(
 ) -> Result<(), ClaimError> {
     let links: BTreeMap<ClaimId, Option<ClaimId>> = claims
         .into_iter()
-        .map(|claim| (claim.id(), claim.state().retirement().and_then(Retirement::into)))
+        .map(|claim| {
+            (
+                claim.id(),
+                claim.state().retirement().and_then(Retirement::into),
+            )
+        })
         .collect();
     let mut seen = BTreeSet::new();
     let mut current = Some(into);
@@ -590,7 +600,12 @@ mod tests {
     }
 
     fn claim() -> Claim {
-        Claim::write(ClaimId::from_u128(10), at(1), held("first"), BTreeSet::new())
+        Claim::write(
+            ClaimId::from_u128(10),
+            at(1),
+            held("first"),
+            BTreeSet::new(),
+        )
     }
 
     fn reason() -> Reason {
@@ -622,14 +637,20 @@ mod tests {
             BTreeSet::from([SubjectId::from_u128(1)]),
             Some(Title::new("t").unwrap()),
             Body::new("b").unwrap(),
-            BTreeSet::from([Ground::Affair(AffairId::from_u128(5)), Ground::Pointer(pointer)]),
+            BTreeSet::from([
+                Ground::Affair(AffairId::from_u128(5)),
+                Ground::Pointer(pointer),
+            ]),
         )
         .unwrap();
         assert_eq!(h.classifications().len(), 1);
         assert_eq!(h.title().map(Title::as_str), Some("t"));
         assert_eq!(h.body().as_str(), "b");
         assert_eq!(h.grounds().len(), 2);
-        assert_eq!(h.ground_affairs().collect::<Vec<_>>(), [AffairId::from_u128(5)]);
+        assert_eq!(
+            h.ground_affairs().collect::<Vec<_>>(),
+            [AffairId::from_u128(5)]
+        );
     }
 
     #[test]
@@ -720,7 +741,14 @@ mod tests {
         );
         let state = ClaimState::Retired(Retirement::new(reason(), Some(c.id())));
         assert!(matches!(
-            Claim::restore(c.id(), Version::FIRST, at(1), held("x"), BTreeSet::new(), state),
+            Claim::restore(
+                c.id(),
+                Version::FIRST,
+                at(1),
+                held("x"),
+                BTreeSet::new(),
+                state
+            ),
             Err(ClaimError::RetiredIntoItself { .. })
         ));
     }

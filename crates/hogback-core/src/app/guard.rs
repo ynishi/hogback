@@ -22,11 +22,11 @@ fn missing(aggregate: AggregateRef) -> UseCaseError {
 }
 
 /// The latest version found, when it is the version the caller read.
-pub(crate) fn at_version<'a, T: Versioned>(
-    found: Option<&'a T>,
+pub(crate) fn at_version<T: Versioned>(
+    found: Option<&T>,
     aggregate: AggregateRef,
     expected: Version,
-) -> Result<&'a T, UseCaseError> {
+) -> Result<&T, UseCaseError> {
     let present = found.ok_or_else(|| missing(aggregate))?;
     let latest = present.version();
     if latest != expected {
