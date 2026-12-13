@@ -92,12 +92,33 @@ impl fmt::Display for Arity {
 }
 
 /// Which values are allowed: any, or the ones of a closed set.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Allowed {
     /// Any value.
     Any,
     /// Only these values.
     Of(BTreeSet<Label>),
+}
+
+/// `any value`, or the values of the closed set separated by commas: what a
+/// refusal shows so that the writer can fix the call without a second
+/// command.
+impl fmt::Display for Allowed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Any => f.write_str("any value"),
+            Self::Of(values) => f.write_str(&joined(values)),
+        }
+    }
+}
+
+/// The labels separated by commas, in order.
+fn joined(labels: &BTreeSet<Label>) -> String {
+    labels
+        .iter()
+        .map(Label::as_str)
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 impl Allowed {
@@ -431,11 +452,15 @@ impl Schema {
             let name = classification.name();
             *counts.entry(name).or_insert(0) += 1;
             match self.rules.get(name) {
-                None => found.push(Violation::NotDeclared { name: name.clone() }),
+                None => found.push(Violation::NotDeclared {
+                    name: name.clone(),
+                    declared: self.rules.keys().cloned().collect(),
+                }),
                 Some(rule) if !rule.values().allows(classification.value()) => {
                     found.push(Violation::ValueNotAllowed {
                         name: name.clone(),
                         value: classification.value().clone(),
+                        allowed: rule.values().clone(),
                     });
                 }
                 Some(_) => {}
@@ -451,6 +476,7 @@ impl Schema {
             if count == 0 && rule.is_required() {
                 found.push(Violation::Missing {
                     name: rule.name().clone(),
+                    allowed: rule.values().clone(),
                 });
             }
         }
@@ -465,7 +491,10 @@ impl Schema {
         marks
             .iter()
             .filter(|mark| !self.marks.allows(mark))
-            .map(|mark| Violation::MarkNotAllowed { mark: mark.clone() })
+            .map(|mark| Violation::MarkNotAllowed {
+                mark: mark.clone(),
+                allowed: self.marks.clone(),
+            })
             .collect()
     }
 
@@ -474,7 +503,10 @@ impl Schema {
     pub fn check_affair_words(&self, words: &BTreeSet<Word>) -> Vec<Violation> {
         kinds_not_allowed(&self.affair_words, words)
             .into_iter()
-            .map(|kind| Violation::AffairWordNotAllowed { kind })
+            .map(|kind| Violation::AffairWordNotAllowed {
+                kind,
+                allowed: self.affair_words.clone(),
+            })
             .collect()
     }
 
@@ -483,7 +515,10 @@ impl Schema {
     pub fn check_period_words(&self, words: &BTreeSet<Word>) -> Vec<Violation> {
         kinds_not_allowed(&self.period_words, words)
             .into_iter()
-            .map(|kind| Violation::PeriodWordNotAllowed { kind })
+            .map(|kind| Violation::PeriodWordNotAllowed {
+                kind,
+                allowed: self.period_words.clone(),
+            })
             .collect()
     }
 }
@@ -589,18 +624,25 @@ pub enum SchemaError {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Error)]
 pub enum Violation {
     /// A classification the schema does not declare.
-    #[error("the classification `{name}` is not declared by the schema")]
+    #[error(
+        "the classification `{name}` is not declared by the schema, which declares: {}",
+        joined(.declared)
+    )]
     NotDeclared {
         /// The classification.
         name: Label,
+        /// The classifications the schema declares.
+        declared: BTreeSet<Label>,
     },
     /// A value its classification does not allow.
-    #[error("`{value}` is not a value of the classification `{name}`")]
+    #[error("`{value}` is not a value of the classification `{name}`, which takes: {allowed}")]
     ValueNotAllowed {
         /// The classification.
         name: Label,
         /// The value.
         value: Label,
+        /// The values the classification takes.
+        allowed: Allowed,
     },
     /// Several values of a classification that takes one.
     #[error("the classification `{name}` takes one value, and several are given")]
@@ -609,28 +651,42 @@ pub enum Violation {
         name: Label,
     },
     /// No value of a classification every claim must carry.
-    #[error("the classification `{name}` is required, and none is given")]
+    #[error("the classification `{name}` is required, and none is given; it takes: {allowed}")]
     Missing {
         /// The classification.
         name: Label,
+        /// The values the classification takes.
+        allowed: Allowed,
     },
     /// A mark the schema does not allow on a subject.
-    #[error("the mark `{mark}` is not allowed by the schema")]
+    #[error("the mark `{mark}` is not allowed by the schema, which allows: {allowed}")]
     MarkNotAllowed {
         /// The mark.
         mark: Label,
+        /// The marks the schema allows.
+        allowed: Allowed,
     },
     /// A kind of word the schema does not allow on an affair.
-    #[error("a word of the kind `{kind}` is not allowed on an affair by the schema")]
+    #[error(
+        "a word of the kind `{kind}` is not allowed on an affair by the schema, which allows: \
+         {allowed}"
+    )]
     AffairWordNotAllowed {
         /// The kind of word.
         kind: Label,
+        /// The kinds of word the schema allows on an affair.
+        allowed: Allowed,
     },
     /// A kind of word the schema does not allow on a period.
-    #[error("a word of the kind `{kind}` is not allowed on a period by the schema")]
+    #[error(
+        "a word of the kind `{kind}` is not allowed on a period by the schema, which allows: \
+         {allowed}"
+    )]
     PeriodWordNotAllowed {
         /// The kind of word.
         kind: Label,
+        /// The kinds of word the schema allows on a period.
+        allowed: Allowed,
     },
 }
 
@@ -777,18 +833,28 @@ mod tests {
     #[test]
     fn each_violation_is_named() {
         let schema = project();
+        let kinds = values(&["aim", "state", "decision"]);
         assert_eq!(
             schema.check_classifications(&set(&[])),
             vec![Violation::Missing {
-                name: label("kind")
+                name: label("kind"),
+                allowed: kinds.clone(),
             }]
         );
+        let refused = schema.check_classifications(&set(&["kind=wish"]));
         assert_eq!(
-            schema.check_classifications(&set(&["kind=wish"])),
+            refused,
             vec![Violation::ValueNotAllowed {
                 name: label("kind"),
                 value: label("wish"),
+                allowed: kinds,
             }]
+        );
+        // The refusal says what is allowed, so the writer needs no second
+        // command to fix the call.
+        assert_eq!(
+            refused[0].to_string(),
+            "`wish` is not a value of the classification `kind`, which takes: aim, decision, state"
         );
         assert_eq!(
             schema.check_classifications(&set(&["kind=aim", "kind=state"])),
@@ -799,7 +865,8 @@ mod tests {
         assert_eq!(
             schema.check_classifications(&set(&["kind=aim", "mood=calm"])),
             vec![Violation::NotDeclared {
-                name: label("mood")
+                name: label("mood"),
+                declared: [label("area"), label("kind")].into_iter().collect(),
             }]
         );
     }
@@ -811,7 +878,8 @@ mod tests {
         assert_eq!(
             schema.check_marks(&marks),
             vec![Violation::MarkNotAllowed {
-                mark: label("team")
+                mark: label("team"),
+                allowed: values(&["person", "repo"]),
             }]
         );
         let word = |kind: &str| {
@@ -825,7 +893,8 @@ mod tests {
         assert_eq!(
             schema.check_period_words(&words),
             vec![Violation::PeriodWordNotAllowed {
-                kind: label("place")
+                kind: label("place"),
+                allowed: values(&["goal"]),
             }]
         );
     }

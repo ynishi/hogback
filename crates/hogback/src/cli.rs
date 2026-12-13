@@ -62,6 +62,7 @@ pub enum SchemaCommand {
     /// Show the schema of the ledger.
     Show,
     /// Make a file the schema of the ledger, replacing the one it has.
+    #[command(after_help = crate::input::schema_file_help())]
     Set {
         /// The schema file (TOML).
         #[arg(long, value_name = "PATH")]
@@ -276,6 +277,7 @@ pub enum PeriodCommand {
 #[derive(Debug, Subcommand)]
 pub enum AffairCommand {
     /// Write an affair from a file, placed in the periods named.
+    #[command(after_help = crate::input::AFFAIR_FILE_HELP)]
     Write {
         /// The affair file (TOML).
         #[arg(long, value_name = "PATH")]
@@ -325,12 +327,14 @@ pub enum StateFilter {
 #[derive(Debug, Subcommand)]
 pub enum ClaimCommand {
     /// Write a claim from a file.
+    #[command(after_help = crate::input::CLAIM_FILE_HELP)]
     Write {
         /// The claim file (TOML).
         #[arg(long, value_name = "PATH")]
         file: PathBuf,
     },
     /// Make the next version of a claim hold what a file says.
+    #[command(after_help = crate::input::CLAIM_FILE_HELP)]
     Reword {
         /// The claim (an id or an id prefix).
         claim: String,
@@ -371,6 +375,7 @@ pub enum ClaimCommand {
         expect: Expect,
     },
     /// Write a new claim from a file and retire the old one into it.
+    #[command(after_help = crate::input::CLAIM_FILE_HELP)]
     Replace {
         /// The claim to retire.
         claim: String,

@@ -1,0 +1,17 @@
+id = "01a26e54-095a-77cd-8198-0e8027116756"
+at = "2026-12-13T07:35:30.906Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+refs = ["01a26e47-a8b2-7221-8dd2-8cfa4955b475"]
+body = "The two points of friction the newcomers met were fixed. The help of each command that takes a file now lists the keys of the file and shows an example, with a classification written as name=value. A refusal by the schema now says what is allowed: the values a classification takes, the classifications the schema declares, the marks and the kinds of word. Neither was tried again by a newcomer."
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/26"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/27"

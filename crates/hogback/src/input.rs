@@ -32,6 +32,123 @@ use crate::cli::Pair;
 use crate::error::CliError;
 use crate::resolve;
 
+/// An affair file that uses every key, shown by the help of the commands that
+/// take one. A test parses it as an [`AffairForm`], so it cannot drift from
+/// the form.
+macro_rules! affair_example {
+    () => {
+        r#"  body = "The importer was measured on the full data set: 41 seconds."
+  about = ["the importer"]
+  on = "2026-12-12"
+  periods = ["Release 1.4"]
+  refs = ["0190f2a4-7b1c-7d3e-8f00-000000000001"]
+
+  [[words]]
+  kind = "place"
+  text = "the north office"
+
+  [[sources]]
+  kind = "file"
+  target = "bench/importer.txt"
+  position = "12-40"
+"#
+    };
+}
+
+/// A claim file that uses every key, shown by the help of the commands that
+/// take one. A test parses it as a [`ClaimForm`].
+macro_rules! claim_example {
+    () => {
+        r#"  title = "The importer is fast enough for 1.4"
+  about = ["the importer"]
+  classifications = ["kind=state", "area=importer"]
+  tags = ["performance"]
+  grounds = ["0190f2a4-7b1c-7d3e-8f00-000000000002"]
+  body = "The importer handles the full data set in under a minute."
+
+  [[pointers]]
+  kind = "url"
+  target = "https://example.org/benchmarks"
+"#
+    };
+}
+
+/// The example affair file, as TOML.
+#[cfg(test)]
+const AFFAIR_EXAMPLE: &str = affair_example!();
+
+/// The example claim file, as TOML.
+#[cfg(test)]
+const CLAIM_EXAMPLE: &str = claim_example!();
+
+/// What an affair file holds: shown after the help of `affair write`.
+pub const AFFAIR_FILE_HELP: &str = concat!(
+    "The affair file (TOML). Only `body` is required; a key the form does not know is refused.\n",
+    "\n",
+    "  body      what happened (text; line breaks are kept)\n",
+    "  about     the subjects it is about, each by name, id or id prefix\n",
+    "  on        the day it happened: 2026, 2026-12, 2026-12-13, a trailing ~ for\n",
+    "            approximate (2026-12~), A/B for a span (2026-11/2026-12-03)\n",
+    "  periods   the periods to place it in, each by name, id or id prefix (with --in)\n",
+    "  refs      earlier affairs it refers back to, each by id or id prefix\n",
+    "  words     [[words]] tables, each with kind (a label) and text\n",
+    "  sources   [[sources]] tables, each with kind (file, commit, url, document),\n",
+    "            target and an optional position\n",
+    "\n",
+    "Example:\n",
+    "\n",
+    affair_example!(),
+);
+
+/// What a claim file holds: shown after the help of `claim write`,
+/// `claim reword` and `claim replace`.
+pub const CLAIM_FILE_HELP: &str = concat!(
+    "The claim file (TOML). `body` and at least one subject in `about` are required; a key the\n",
+    "form does not know is refused. `claim reword` takes the same file without `tags`.\n",
+    "\n",
+    "  body             what the claim says (text)\n",
+    "  about            the subjects it is about, each by name, id or id prefix\n",
+    "  title            one line\n",
+    "  classifications  each written name=value, such as \"kind=state\"; `hogback schema\n",
+    "                   show` lists what the ledger's schema takes\n",
+    "  tags             labels\n",
+    "  grounds          the affairs it stands on, each by id or id prefix\n",
+    "  pointers         [[pointers]] tables for what it stands on outside the ledger, each\n",
+    "                   with kind (file, commit, url, document) and target\n",
+    "\n",
+    "Example:\n",
+    "\n",
+    claim_example!(),
+);
+
+/// What a schema file holds: shown after the help of `schema set`. The
+/// example is the built-in schema for a project.
+pub fn schema_file_help() -> String {
+    let example: String = hogback_core::infra::PROJECT_SCHEMA
+        .lines()
+        .map(|line| format!("  {line}\n"))
+        .collect();
+    format!(
+        "The schema file (TOML). `name` and `brief_limit` are required; a key the form does not \
+         know is refused.\n\
+         \n\
+         \x20 name             the name of the schema (a label)\n\
+         \x20 brief_limit      how many claims the whole brief shows at most\n\
+         \x20 marks            the marks a subject may carry (left out: any)\n\
+         \x20 affair_words     the kinds of word an affair may carry (left out: any)\n\
+         \x20 period_words     the kinds of word a period may carry (left out: any)\n\
+         \x20 classification   [[classification]] tables: name, arity (one or many), values\n\
+         \x20                  (left out: any) and required (left out: false)\n\
+         \x20 brief            [[brief]] tables, the sections of the brief in order: title,\n\
+         \x20                  classification, value (left out: any), limit (left out: all)\n\
+         \x20                  and order (newest or oldest; left out: newest)\n\
+         \n\
+         Example (the schema `hogback schema project` sets):\n\
+         \n\
+         {example}"
+    )
+}
+
 /// The file of an affair.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -237,4 +354,61 @@ pub fn labels(texts: &[String]) -> Result<BTreeSet<Label>, CliError> {
 /// A reason.
 pub fn reason(text: &str) -> Result<Reason, CliError> {
     Ok(Reason::new(text)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The examples the help shows are files the commands take: every key
+    /// of the forms is in them, and they parse.
+    #[test]
+    fn the_examples_in_the_help_are_files_the_forms_take() {
+        let affair: AffairForm = toml::from_str(AFFAIR_EXAMPLE).unwrap();
+        assert_eq!(affair.about, ["the importer"]);
+        assert_eq!(affair.on.as_deref(), Some("2026-12-12"));
+        assert_eq!(affair.periods, ["Release 1.4"]);
+        assert_eq!(affair.refs.len(), 1);
+        assert_eq!(affair.words.len(), 1);
+        assert_eq!(affair.sources.len(), 1);
+        assert!(affair.body.starts_with("The importer was measured"));
+
+        let claim: ClaimForm = toml::from_str(CLAIM_EXAMPLE).unwrap();
+        assert_eq!(claim.classifications, ["kind=state", "area=importer"]);
+        assert_eq!(claim.tags, ["performance"]);
+        assert_eq!(claim.grounds.len(), 1);
+        assert_eq!(claim.pointers.len(), 1);
+        assert!(claim.title.is_some());
+    }
+
+    #[test]
+    fn the_help_names_every_key_of_the_forms() {
+        for key in ["body", "about", "on", "periods", "refs", "words", "sources"] {
+            assert!(AFFAIR_FILE_HELP.contains(key), "{key}");
+        }
+        for key in [
+            "body",
+            "about",
+            "title",
+            "classifications",
+            "tags",
+            "grounds",
+            "pointers",
+        ] {
+            assert!(CLAIM_FILE_HELP.contains(key), "{key}");
+        }
+        assert!(CLAIM_FILE_HELP.contains("\"kind=state\""));
+        let schema = schema_file_help();
+        for key in [
+            "name",
+            "brief_limit",
+            "marks",
+            "affair_words",
+            "period_words",
+            "classification",
+            "brief",
+        ] {
+            assert!(schema.contains(key), "{key}");
+        }
+    }
 }

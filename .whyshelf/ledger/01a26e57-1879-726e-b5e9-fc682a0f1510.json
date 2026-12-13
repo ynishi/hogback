@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797147531302,
+  "expires": null,
+  "frame": [],
+  "id": "01a26e57-1879-726e-b5e9-fc682a0f1510",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved again on the maintainer's instruction, by the agent in charge of the change: the help of the commands that take a file now shows what the file holds (#26) and a refusal by the schema says what is allowed (#27); the documents were read against the code, and fmt, clippy with warnings denied, 230 tests and rustdoc with warnings denied pass on this tree.",
+  "revision": "f264f5fa4c874673cffa70b22b39259109d4a6b7",
+  "seen": "sha256:b27891ea0f798342c5e02d7969615a20bfc016ff636294dd70099a2efb55031c",
+  "seen_address": "d7fdf0b9e9767b524f2ee226a759553ce8ac66d3",
+  "subject": "01a26e38-1c76-74b6-b478-ba0eb309177f",
+  "v": 1,
+  "verb": "approve"
+}

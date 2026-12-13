@@ -1,0 +1,34 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797147531302,
+  "expires": null,
+  "frame": [
+    {
+      "address": "dcd4753df854cafef4fb6dcedf4b8e43ddd8f6e4",
+      "hash": "sha256:d2dc41fef2b1ee6d09cacdb78e7042dbbd7f4f312517ee412205bc912642d5e4",
+      "key": {
+        "book": "requirement",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "REQ",
+          "tail": {
+            "kind": "number",
+            "value": "9"
+          }
+        }
+      },
+      "link": "serves",
+      "target": "01a26e38-1c76-74b6-b478-ba0fb9b50f47"
+    }
+  ],
+  "id": "01a26e57-187e-76cc-a242-0b81a267e68e",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved again on the maintainer's instruction, by the agent in charge of the change: the help of the commands that take a file now shows what the file holds (#26) and a refusal by the schema says what is allowed (#27); the documents were read against the code, and fmt, clippy with warnings denied, 230 tests and rustdoc with warnings denied pass on this tree.",
+  "revision": "f264f5fa4c874673cffa70b22b39259109d4a6b7",
+  "seen": "sha256:84654bcaf4fb71ee971299906d579d921fc1c5d5746ff4710e92fcbc497727a2",
+  "seen_address": "5312025005a343109e7184b139ddae10f2ea251e",
+  "subject": "01a26e38-1c76-74b6-b478-ba10519177f5",
+  "v": 1,
+  "verb": "approve"
+}

@@ -675,3 +675,69 @@ fn help_of_the_command_and_of_a_subcommand_succeeds() {
     );
     assert!(!d.join(".hogback").exists());
 }
+
+#[test]
+fn the_help_of_a_command_that_takes_a_file_shows_what_the_file_holds() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    let affair = ok(d, &["affair", "write", "--help"]);
+    for shown in ["body", "about", "periods", "[[sources]]", "Example:"] {
+        assert!(affair.contains(shown), "{shown} not in {affair}");
+    }
+    for command in ["write", "reword", "replace"] {
+        let claim = ok(d, &["claim", command, "--help"]);
+        for shown in ["classifications", "\"kind=state\"", "grounds", "Example:"] {
+            assert!(claim.contains(shown), "{shown} not in {claim}");
+        }
+    }
+    let schema = ok(d, &["schema", "set", "--help"]);
+    for shown in ["brief_limit", "[[classification]]", "[[brief]]"] {
+        assert!(schema.contains(shown), "{shown} not in {schema}");
+    }
+}
+
+#[test]
+fn a_refusal_by_the_schema_says_what_is_allowed_and_writes_nothing() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    ok(d, &["init"]);
+    ok(d, &["schema", "project"]);
+    ok(d, &["subject", "add", "the importer"]);
+    let before = snapshot(&d.join(".hogback"));
+
+    write_input(
+        d,
+        "rumour.toml",
+        "about = [\"the importer\"]\nclassifications = [\"kind=rumour\"]\nbody = \"It is said.\"\n",
+    );
+    let wrong_value = refused(d, &["claim", "write", "--file", "rumour.toml"]);
+    assert!(
+        wrong_value.contains("which takes: aim, decision, state"),
+        "{wrong_value}"
+    );
+
+    write_input(
+        d,
+        "bare.toml",
+        "about = [\"the importer\"]\nbody = \"No kind at all.\"\n",
+    );
+    let missing = refused(d, &["claim", "write", "--file", "bare.toml"]);
+    assert!(
+        missing.contains("is required") && missing.contains("aim, decision, state"),
+        "{missing}"
+    );
+
+    write_input(
+        d,
+        "mood.toml",
+        "about = [\"the importer\"]\nclassifications = [\"kind=state\", \"mood=calm\"]\n\
+         body = \"Calm.\"\n",
+    );
+    let undeclared = refused(d, &["claim", "write", "--file", "mood.toml"]);
+    assert!(
+        undeclared.contains("which declares: area, kind"),
+        "{undeclared}"
+    );
+
+    assert_eq!(snapshot(&d.join(".hogback")), before);
+}

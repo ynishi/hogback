@@ -1,0 +1,11 @@
+id = "01a26e40-7f63-74b7-9cc5-57e3809fc526"
+version = 3
+at = "2026-12-13T07:35:30.856Z"
+state = "current"
+title = "A coding agent uses the ledger through a skill and hooks"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+classifications = [
+    "area=use",
+    "kind=aim",
+]
+body = "A planned outcome: an agent reads the brief when a session starts and writes to the ledger through a skill."

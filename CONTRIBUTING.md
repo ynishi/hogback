@@ -202,6 +202,9 @@ When the project changes its mind, the claim is replaced with a reason
 (`hogback claim replace`), not reworded to say the opposite; a claim that
 stops holding with nothing in its place is retired with a reason. The affair
 that made the difference is written first, so that the new claim stands on it.
+A claim that is retired with nothing in its place is reworded to stand on that
+affair before it is retired: a reason is a sentence, and only a ground can be
+followed.
 A statement of where the project stands is replaced when that changes, at the
 latest when a milestone ends.
 

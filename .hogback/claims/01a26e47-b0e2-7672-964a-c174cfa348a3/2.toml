@@ -1,0 +1,15 @@
+id = "01a26e47-b0e2-7672-964a-c174cfa348a3"
+version = 2
+at = "2026-12-13T07:35:30.934Z"
+state = "retired"
+into = "01a26e54-0976-757c-a968-15c55e6afad5"
+reason = "The help now shows what the input files hold, and a refusal by the schema lists what is allowed."
+title = "A newcomer can read the ledger and write to it with the command alone"
+about = ["01a26e40-7e28-75fe-80ef-334aa678b9f5"]
+classifications = [
+    "area=command",
+    "area=use",
+    "kind=state",
+]
+grounds = ["01a26e47-a8b2-7221-8dd2-8cfa4955b475"]
+body = "Reading needs the help only. Writing works, but the form of the input files has to be learnt from error messages: the help does not show it."

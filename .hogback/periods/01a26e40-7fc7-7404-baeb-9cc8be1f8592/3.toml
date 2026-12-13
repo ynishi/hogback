@@ -1,0 +1,8 @@
+id = "01a26e40-7fc7-7404-baeb-9cc8be1f8592"
+version = 3
+name = "Trying the ledger on itself"
+state = "open"
+subjects = [
+    "01a26e40-7e13-746f-ac53-20d82a7e1ea3",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]

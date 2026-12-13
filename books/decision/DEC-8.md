@@ -22,7 +22,7 @@ The command is the binary of the `hogback` package, behind the default `cli` fea
 
 The clap types in `cli.rs` are the only description of these; help and the checks of the shape of an argument come from them.
 
-**Input.** The parts of an affair (`body`, `about`, `on`, `refs`, `periods`, `words`, `sources`) and of a claim (`body`, `about`, `title`, `classifications`, `tags`, `grounds`, `pointers`) are read from a TOML file given with `--file`; unknown keys are refused. Short values (a name, a reason, a tag, an id) are arguments. Text is turned into domain values by the domain's constructors, and a refusal carries the domain's message.
+**Input.** The parts of an affair (`body`, `about`, `on`, `refs`, `periods`, `words`, `sources`) and of a claim (`body`, `about`, `title`, `classifications`, `tags`, `grounds`, `pointers`) are read from a TOML file given with `--file`; unknown keys are refused. The help of each command that takes a file (`affair write`, `claim write`, `claim reword`, `claim replace`, `schema set`) lists the keys of the file and shows one example that uses them all. The key list and the example are kept beside the form in `input.rs`, and a test parses the examples as the forms, so the help cannot show a file the command refuses. Short values (a name, a reason, a tag, an id) are arguments. Text is turned into domain values by the domain's constructors, and a refusal carries the domain's message.
 
 **Naming things.** A subject or a period is named by its id, a prefix of its id of at least 8 hexadecimal digits, or its name; a claim or an affair by its id or such a prefix. A name or a prefix that answers to nothing, or to more than one item, is refused.
 

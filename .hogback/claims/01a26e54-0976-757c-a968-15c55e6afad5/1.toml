@@ -1,0 +1,16 @@
+id = "01a26e54-0976-757c-a968-15c55e6afad5"
+version = 1
+at = "2026-12-13T07:35:30.934Z"
+state = "current"
+title = "The help shows what the input files hold; a newcomer has not tried it again"
+about = ["01a26e40-7e28-75fe-80ef-334aa678b9f5"]
+classifications = [
+    "area=command",
+    "area=use",
+    "kind=state",
+]
+grounds = [
+    "01a26e47-a8b2-7221-8dd2-8cfa4955b475",
+    "01a26e54-095a-77cd-8198-0e8027116756",
+]
+body = "A newcomer could read the ledger from the help alone and could write to it by learning the input files from error messages. The help now shows the files and the refusals say what is allowed. Whether that is enough has not been tried again."
