@@ -34,6 +34,16 @@ pub(super) fn run(at: &Session, command: &SubjectCommand) -> Result<View, CliErr
             expect,
             SubjectChange::AddName(Name::new(name)?),
         ),
+        SubjectCommand::Unalias {
+            subject,
+            name,
+            expect,
+        } => change(
+            at,
+            subject,
+            expect,
+            SubjectChange::DropName(Name::new(name)?),
+        ),
         SubjectCommand::Mark {
             subject,
             marks,

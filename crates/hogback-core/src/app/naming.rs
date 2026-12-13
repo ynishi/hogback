@@ -84,6 +84,10 @@ pub enum SubjectChange {
     Rename(Name),
     /// Let it answer also to this name.
     AddName(Name),
+    /// Give up an other name. This is how two subjects that answer to one
+    /// name, as after two copies of a ledger are brought together, are told
+    /// apart again.
+    DropName(Name),
     /// Carry these marks in place of the present ones.
     SetMarks(BTreeSet<Label>),
 }
@@ -235,6 +239,7 @@ fn next_subject(
             check_name_free(ledger.latest_subjects(), &name, Some(present.id()))?;
             present.with_other_name(name)?
         }
+        SubjectChange::DropName(name) => present.without_other_name(&name)?,
         SubjectChange::SetMarks(marks) => present.with_marks(marks)?,
     };
     Ok(next)

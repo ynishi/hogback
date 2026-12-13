@@ -28,8 +28,10 @@
 //! - A schema reports and never repairs: [`find_violations`] lists what a
 //!   ledger holds that the schema does not allow, such as what was written
 //!   before the schema changed.
-//! - A retired claim is not checked: it was written under the schema of its
-//!   day, and it stays readable as it was.
+//! - What cannot change is not checked after the fact: a retired claim and
+//!   an affair were written under the schema of their day and stay readable
+//!   as they were. Only what a new version can bring within the schema is
+//!   listed.
 //!
 //! # Errors
 //!
@@ -42,9 +44,7 @@ use std::fmt;
 
 use thiserror::Error;
 
-use super::{
-    AffairId, Claim, ClaimId, Classification, Label, Ledger, PeriodId, SubjectId, Title, Word,
-};
+use super::{Claim, ClaimId, Classification, Label, Ledger, PeriodId, SubjectId, Title, Word};
 
 /// Whether a claim may carry one value of a classification or several.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -637,8 +637,6 @@ pub enum Violation {
 /// The item of a ledger a [`SchemaFinding`] is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SchemaItem {
-    /// An affair.
-    Affair(AffairId),
     /// A claim, at its latest version.
     Claim(ClaimId),
     /// A period, at its latest version.
@@ -650,7 +648,6 @@ pub enum SchemaItem {
 impl fmt::Display for SchemaItem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Affair(id) => write!(f, "affair {id}"),
             Self::Claim(id) => write!(f, "claim {id}"),
             Self::Period(id) => write!(f, "period {id}"),
             Self::Subject(id) => write!(f, "subject {id}"),
@@ -675,9 +672,11 @@ impl fmt::Display for SchemaFinding {
 
 /// Everything a ledger holds that `schema` does not allow, sorted.
 ///
-/// The current claims, and the latest versions of the subjects and periods,
-/// and every affair are checked. A retired claim is not: it stays as it was
-/// written.
+/// The current claims and the latest versions of the subjects and periods
+/// are checked: each can be brought within the schema by a new version. A
+/// retired claim and an affair are not: neither can change, so one written
+/// under an earlier schema would be a finding nothing could ever clear. The
+/// words of an affair are checked when it is written.
 #[must_use]
 pub fn find_violations(ledger: &Ledger, schema: &Schema) -> Vec<SchemaFinding> {
     let mut found = Vec::new();
@@ -704,12 +703,6 @@ pub fn find_violations(ledger: &Ledger, schema: &Schema) -> Vec<SchemaFinding> {
         add(
             SchemaItem::Period(period.id()),
             schema.check_period_words(period.words()),
-        );
-    }
-    for affair in ledger.affairs().values() {
-        add(
-            SchemaItem::Affair(affair.id()),
-            schema.check_affair_words(affair.words()),
         );
     }
     found.sort();

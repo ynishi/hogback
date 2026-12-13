@@ -24,8 +24,10 @@
 //! - The span of a period runs from the earliest day any held affair can mean
 //!   to the latest; an affair that says no day counts by the UTC day it was
 //!   written. A period that holds nothing has no span.
-//! - The scene of a period is the subjects attached to its latest version
-//!   together with the subjects its held affairs are about.
+//! - The scene of a period is the subjects attached to it in any of its
+//!   versions together with the subjects its held affairs are about. Every
+//!   version counts, so that changing a period's subjects later does not
+//!   change who was there.
 //! - An affair looks back at a period when the period does not hold it and it
 //!   refers to an affair the period holds.
 //! - A period is open now when its latest version is open. Any number may be.
@@ -140,14 +142,26 @@ pub fn span(ledger: &Ledger, period: PeriodId) -> Option<Span> {
     Some(Span { from, to })
 }
 
-/// The subjects attached to the period's latest version, together with the
-/// subjects its held affairs are about.
+/// The subjects attached to the period in any of its versions. Empty when the
+/// period is not in the ledger.
+///
+/// Every version counts: what a period held and who was there do not change
+/// when its subjects are changed later.
+#[must_use]
+pub fn ever_attached(ledger: &Ledger, period: PeriodId) -> BTreeSet<SubjectId> {
+    ledger
+        .period(period)
+        .into_iter()
+        .flat_map(|history| history.versions())
+        .flat_map(|version| version.subjects().iter().copied())
+        .collect()
+}
+
+/// The subjects attached to the period in any of its versions, together with
+/// the subjects its held affairs are about.
 #[must_use]
 pub fn scene(ledger: &Ledger, period: PeriodId) -> BTreeSet<SubjectId> {
-    let mut subjects: BTreeSet<SubjectId> = ledger
-        .latest_period(period)
-        .map(|latest| latest.subjects().clone())
-        .unwrap_or_default();
+    let mut subjects = ever_attached(ledger, period);
     for affair in held_affairs(ledger, period) {
         subjects.extend(affair.about().iter().copied());
     }

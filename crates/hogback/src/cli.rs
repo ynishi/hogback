@@ -151,6 +151,16 @@ pub enum SubjectCommand {
         #[command(flatten)]
         expect: Expect,
     },
+    /// Let a subject give up one of its other names. Name the subject by its
+    /// id when two subjects answer to the name.
+    Unalias {
+        /// The subject.
+        subject: String,
+        /// The other name to give up.
+        name: String,
+        #[command(flatten)]
+        expect: Expect,
+    },
     /// Set the marks of a subject, in place of the present ones.
     Mark {
         /// The subject.

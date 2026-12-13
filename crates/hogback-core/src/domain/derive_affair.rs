@@ -5,7 +5,7 @@
 //! stored; each function maps a [`Ledger`] to a value.
 //!
 //! ```text
-//!  affair ──periods_of──> periods ──latest subjects──> Direct  ┐
+//!  affair ──periods_of──> periods ──ever attached───> Direct  ┐
 //!     └──about──────────────────────────────────────> Hearsay ┴─> present_at
 //!  affair <──refs── later affairs                              referred_back_by
 //!  affair <──grounds of any version of any claim──             never_stood_on (if none)
@@ -16,10 +16,13 @@
 //! # Rules
 //!
 //! - Presence: a subject is present at an affair **directly** when it is
-//!   attached (in the latest version) to a period that holds the affair. A
-//!   subject the affair is about that is not so attached is present **by
+//!   attached, in any version, to a period that holds the affair. A subject
+//!   the affair is about that was never so attached is present **by
 //!   hearsay**. Direct wins: a subject both attached and named is direct. The
 //!   placement records tell direct from hearsay; the affair alone cannot.
+//!   Every version of the period counts, as every version of a claim counts
+//!   for [`never_stood_on`]: an affair does not change, so who was there
+//!   must not change when the period's subjects are changed later.
 //! - An affair is referred back to by the affairs whose references name it.
 //! - An affair has never been stood on when no version of any claim, current
 //!   or retired, has ever had it as a ground: the grounds of earlier versions
@@ -38,7 +41,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::affair::Affair;
 use super::claim::Claim;
-use super::derive_period::periods_of;
+use super::derive_period::{ever_attached, periods_of};
 use super::id::{AffairId, SubjectId};
 use super::ledger::{Ledger, sorted_for_reading};
 use super::tagging::Word;
@@ -63,8 +66,7 @@ pub fn present_at(ledger: &Ledger, affair: AffairId) -> BTreeMap<SubjectId, Pres
     };
     let attached = periods_of(ledger, affair)
         .into_iter()
-        .filter_map(|period| ledger.latest_period(period))
-        .flat_map(|period| period.subjects().iter().copied());
+        .flat_map(|period| ever_attached(ledger, period));
     for subject in attached {
         presence.insert(subject, Presence::Direct);
     }
@@ -173,19 +175,21 @@ mod tests {
     }
 
     #[test]
-    fn presence_uses_latest_period_version() {
+    fn presence_counts_every_version_of_the_period() {
+        // Subject 2 was attached when the period was made and taken off
+        // later: who was there does not change with the later version.
         let first = period(1, "P", &[2], None);
-        let later = first.with_subjects(BTreeSet::new()).unwrap();
+        let later = first.with_subjects(BTreeSet::from([sid(3)])).unwrap();
         let ledger = ledger_of(
             vec![affair(1, &[2], &[])],
             vec![placement(1, 1, 1)],
             vec![],
             vec![first, later],
-            vec![subject(2, "B")],
+            vec![subject(2, "B"), subject(3, "C")],
         );
         assert_eq!(
             present_at(&ledger, aid(1)),
-            BTreeMap::from([(sid(2), Presence::Hearsay)])
+            BTreeMap::from([(sid(2), Presence::Direct), (sid(3), Presence::Direct)])
         );
     }
 

@@ -60,6 +60,18 @@ pub enum SubjectError {
         /// The name given.
         name: Name,
     },
+    /// The name to give up is not one of the subject's other names. A
+    /// subject always keeps its name: rename it, then give the old name up.
+    #[error(
+        "`{name}` is not an other name of subject {subject}: only an other name can be given \
+         up; to give up its name, rename the subject first"
+    )]
+    NotAnOtherName {
+        /// The subject.
+        subject: SubjectId,
+        /// The name given.
+        name: Name,
+    },
     /// The change would give a version equal to the present one.
     #[error("the change to subject {subject} changes nothing: there is nothing to write")]
     NothingChanged {
@@ -178,6 +190,35 @@ impl Subject {
         }
         let mut other_names = self.other_names.clone();
         other_names.insert(name);
+        self.next(self.name.clone(), other_names, self.marks.clone())
+    }
+
+    /// The next version, no longer answering to the other name `name`. The
+    /// earlier versions keep it.
+    ///
+    /// This is the way out when two subjects answer to one name, as after
+    /// two copies of a ledger are brought together: one of them gives the
+    /// name up.
+    ///
+    /// # Errors
+    ///
+    /// [`SubjectError::NotAnOtherName`] when `name` is the subject's name (it
+    /// always has one: rename it instead) or is not among its other names,
+    /// or [`SubjectError::Version`].
+    pub fn without_other_name(&self, name: &Name) -> Result<Subject, SubjectError> {
+        let key = name.key();
+        let other_names: BTreeSet<Name> = self
+            .other_names
+            .iter()
+            .filter(|other| other.key() != key)
+            .cloned()
+            .collect();
+        if other_names.len() == self.other_names.len() {
+            return Err(SubjectError::NotAnOtherName {
+                subject: self.id,
+                name: name.clone(),
+            });
+        }
         self.next(self.name.clone(), other_names, self.marks.clone())
     }
 
@@ -356,6 +397,27 @@ mod tests {
         let r = s.renamed(name("Ada")).unwrap();
         assert_eq!(r.name(), &name("Ada"));
         assert!(r.other_names().is_empty());
+    }
+
+    #[test]
+    fn an_other_name_can_be_given_up_and_the_name_cannot() {
+        let s = subject(1, "Ada").renamed(name("Ada Lovelace")).unwrap();
+        // Renaming kept the old name; giving it up is a new version.
+        let freed = s.without_other_name(&name("ada")).unwrap();
+        assert!(freed.other_names().is_empty());
+        assert_eq!(freed.name(), &name("Ada Lovelace"));
+        assert_eq!(freed.version().get(), 3);
+        // The earlier version still answers to it.
+        assert!(s.names().any(|n| n.key() == name("Ada").key()));
+        for not_other in ["Ada Lovelace", "Grace"] {
+            assert_eq!(
+                freed.without_other_name(&name(not_other)),
+                Err(SubjectError::NotAnOtherName {
+                    subject: SubjectId::from_u128(1),
+                    name: name(not_other),
+                })
+            );
+        }
     }
 
     #[test]
