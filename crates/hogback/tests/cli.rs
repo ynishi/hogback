@@ -738,6 +738,66 @@ fn the_brief_names_under_a_claim_what_it_replaced_and_why() {
         .unwrap();
     assert_eq!(decided["replaced"][0]["id"], old.as_str());
     assert_eq!(decided["replaced"][0]["reason"], REASON);
+    assert_eq!(value["retired"], 1);
+    assert_eq!(value["retired_into_nothing"], 0);
+    assert!(
+        after.contains("retired claims: 1, 0 of them with nothing in their place"),
+        "{after}"
+    );
+}
+
+#[test]
+fn a_brief_that_is_cut_says_what_it_hides_and_how_to_list_it() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    let old = small_ledger(d);
+    ok(d, &["schema", "project"]);
+    write_input(
+        d,
+        "new.toml",
+        &format!(
+            "about = [\"Ada\"]\ntitle = \"{NEW_TITLE}\"\n\
+             classifications = [\"kind=decision\"]\nbody = \"{NEW_BODY}\"\n"
+        ),
+    );
+    ok(
+        d,
+        &[
+            "claim", "replace", &old, "--reason", REASON, "--file", "new.toml",
+        ],
+    );
+    write_input(
+        d,
+        "later.toml",
+        "about = [\"Ada\"]\ntitle = \"Tags are signed\"\n\
+         classifications = [\"kind=decision\"]\nbody = \"Every release tag is signed.\"\n",
+    );
+    ok(d, &["claim", "write", "--file", "later.toml"]);
+
+    let whole = ok(d, &["brief"]);
+    assert!(whole.contains(NEW_TITLE) && whole.contains("Tags are signed"));
+    assert!(!whole.contains("not shown"), "{whole}");
+
+    write_input(
+        d,
+        "cut.toml",
+        "name = \"cut\"\n\n[[classification]]\nname = \"kind\"\narity = \"one\"\n\n\
+         [[brief]]\ntitle = \"Decided\"\nclassification = \"kind\"\nvalue = \"decision\"\n\
+         limit = 1\n",
+    );
+    ok(d, &["schema", "set", "--file", "cut.toml"]);
+    let cut = ok(d, &["brief"]);
+    assert!(cut.contains("Tags are signed"), "{cut}");
+    assert!(!cut.contains(NEW_TITLE), "{cut}");
+    assert!(
+        cut.contains(
+            "(1 more not shown, 1 of them replaced an earlier claim; all of them: hogback \
+             claim list --classification kind=decision)"
+        ),
+        "{cut}"
+    );
+    let listed = ok(d, &["claim", "list", "--classification", "kind=decision"]);
+    assert!(listed.contains(NEW_TITLE), "{listed}");
 }
 
 #[test]

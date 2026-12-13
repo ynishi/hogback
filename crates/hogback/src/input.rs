@@ -129,11 +129,11 @@ pub fn schema_file_help() -> String {
         .map(|line| format!("  {line}\n"))
         .collect();
     format!(
-        "The schema file (TOML). `name` and `brief_limit` are required; a key the form does not \
-         know is refused.\n\
+        "The schema file (TOML). `name` is required; a key the form does not know is refused.\n\
          \n\
          \x20 name             the name of the schema (a label)\n\
-         \x20 brief_limit      how many claims the whole brief shows at most\n\
+         \x20 brief_limit      how many claims the whole brief shows at most (left out: no\n\
+         \x20                  limit)\n\
          \x20 marks            the marks a subject may carry (left out: any)\n\
          \x20 affair_words     the kinds of word an affair may carry (left out: any)\n\
          \x20 period_words     the kinds of word a period may carry (left out: any)\n\

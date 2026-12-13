@@ -1,0 +1,34 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797169413639,
+  "expires": null,
+  "frame": [
+    {
+      "address": "11c897dd8498e7ac7dc6f3439581f131af5f41c4",
+      "hash": "sha256:d24432d026986b213a19042c487667612ac9ee94a5757775b19b95ca3cdba19c",
+      "key": {
+        "book": "requirement",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "REQ",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "serves",
+      "target": "01a26e38-1c76-74b6-b478-ba13e7792e70"
+    }
+  ],
+  "id": "01a26fa4-fe5a-74b7-956b-39b29122ab96",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The limits of the brief are the schema's to give, and a cut brief says what it hides (issues #40, #35); the document was read against the issue and the code",
+  "revision": "d8d16291613116428d85126cd15177dee8e53bac",
+  "seen": "sha256:868928500de9e436da42084e4e42317f7a5dac738d4b9dfe533d1d4bcea6c930",
+  "seen_address": "5671c128240d51ee25a89fc39b8f888c0b1f921f",
+  "subject": "01a26e38-1c76-74b6-b478-ba14282924d9",
+  "v": 1,
+  "verb": "approve"
+}

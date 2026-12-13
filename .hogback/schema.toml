@@ -1,5 +1,4 @@
 name = "project"
-brief_limit = 40
 
 [[classification]]
 name = "kind"
@@ -21,12 +20,10 @@ order = "oldest"
 title = "What it is now"
 classification = "kind"
 value = "state"
-limit = 15
 order = "newest"
 
 [[brief]]
 title = "What was decided"
 classification = "kind"
 value = "decision"
-limit = 15
 order = "newest"

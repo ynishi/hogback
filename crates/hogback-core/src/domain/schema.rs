@@ -23,8 +23,9 @@
 //! - A classification is declared once. A rule that names its values names at
 //!   least one.
 //! - A section of the brief selects a declared classification, and a value
-//!   the rule allows. A limit is at least 1, and so is the limit of the whole
-//!   brief.
+//!   the rule allows. The limit of a section and the limit of the whole brief
+//!   may each be left out, and then nothing is cut; a limit that is given is
+//!   at least 1.
 //! - A schema reports and never repairs: [`find_violations`] lists what a
 //!   ledger holds that the schema does not allow, such as what was written
 //!   before the schema changed.
@@ -343,8 +344,8 @@ pub struct SchemaParts {
     pub period_words: Allowed,
     /// The sections of the brief, in the order they are shown.
     pub sections: Vec<BriefSection>,
-    /// How many claims the whole brief shows at most.
-    pub brief_limit: usize,
+    /// How many claims the whole brief shows at most; `None` for no limit.
+    pub brief_limit: Option<usize>,
 }
 
 /// The schema of one use of a ledger.
@@ -356,7 +357,7 @@ pub struct Schema {
     affair_words: Allowed,
     period_words: Allowed,
     sections: Vec<BriefSection>,
-    brief_limit: usize,
+    brief_limit: Option<usize>,
 }
 
 impl Schema {
@@ -368,7 +369,7 @@ impl Schema {
     /// selects a classification that is not declared or a value its rule does
     /// not allow, or the limit of the brief is 0.
     pub fn new(parts: SchemaParts) -> Result<Schema, SchemaError> {
-        if parts.brief_limit == 0 {
+        if parts.brief_limit == Some(0) {
             return Err(SchemaError::ZeroBriefLimit);
         }
         let mut rules = BTreeMap::new();
@@ -433,9 +434,10 @@ impl Schema {
         &self.sections
     }
 
-    /// How many claims the whole brief shows at most.
+    /// How many claims the whole brief shows at most; `None` when the schema
+    /// gives no limit and nothing is cut for the whole.
     #[must_use]
-    pub const fn brief_limit(&self) -> usize {
+    pub const fn brief_limit(&self) -> Option<usize> {
         self.brief_limit
     }
 
@@ -605,8 +607,9 @@ pub enum SchemaError {
         /// The title of the section.
         section: String,
     },
-    /// The whole brief has a limit of 0. Give a limit of at least 1.
-    #[error("the brief has a limit of 0; give a limit of at least 1")]
+    /// The whole brief has a limit of 0. Give a limit of at least 1, or
+    /// leave it out for no limit.
+    #[error("the brief has a limit of 0; give a limit of at least 1, or leave it out for no limit")]
     ZeroBriefLimit,
     /// A word is not one of a closed set.
     #[error("`{text}` is not {what}; write {allowed}")]
@@ -810,7 +813,7 @@ mod tests {
             affair_words: Allowed::Any,
             period_words: values(&["goal"]),
             sections: vec![aims],
-            brief_limit: 10,
+            brief_limit: Some(10),
         })
         .unwrap()
     }
@@ -912,7 +915,7 @@ mod tests {
                 affair_words: Allowed::Any,
                 period_words: Allowed::Any,
                 sections,
-                brief_limit: limit,
+                brief_limit: Some(limit),
             }
         };
         assert_eq!(

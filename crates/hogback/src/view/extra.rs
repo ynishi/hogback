@@ -3,7 +3,7 @@
 use serde::Serialize;
 
 use hogback_core::app::SchemaReport;
-use hogback_core::domain::{Allowed, Brief, Ledger, Schema};
+use hogback_core::domain::{Allowed, Brief, BriefSection, Ledger, Schema};
 
 use super::{ClaimRow, PeriodRow, Render, Text};
 
@@ -28,6 +28,10 @@ struct SectionView {
     title: String,
     claims: Vec<LineView>,
     left_out: usize,
+    /// How many of the claims left out replaced an earlier claim.
+    left_out_replacing: usize,
+    /// The command that lists every claim the section selects.
+    list_with: String,
 }
 
 /// What a reader who enters a ledger is given first.
@@ -38,6 +42,19 @@ pub struct BriefView {
     sections: Vec<SectionView>,
     shown: usize,
     elsewhere: usize,
+    retired: usize,
+    retired_into_nothing: usize,
+}
+
+/// The command that lists every claim a section selects.
+fn list_command(section: &BriefSection) -> String {
+    match section.value() {
+        Some(value) => format!(
+            "hogback claim list --classification {}={value}",
+            section.name()
+        ),
+        None => "hogback claim list".to_owned(),
+    }
 }
 
 impl BriefView {
@@ -73,6 +90,8 @@ impl BriefView {
                     })
                     .collect(),
                 left_out: part.left_out(),
+                left_out_replacing: part.left_out_replacing(),
+                list_with: list_command(part.section()),
             })
             .collect();
         BriefView {
@@ -81,6 +100,8 @@ impl BriefView {
             sections,
             shown: brief.shown(),
             elsewhere: brief.elsewhere(),
+            retired: brief.retired(),
+            retired_into_nothing: brief.retired_into_nothing(),
         }
     }
 }
@@ -104,13 +125,33 @@ impl Render for BriefView {
                 }
             }
             if section.left_out > 0 {
-                out.line(1, &format!("({} more not shown)", section.left_out));
+                out.line(
+                    1,
+                    &format!(
+                        "({} more not shown, {} of them replaced an earlier claim; all of \
+                         them: {})",
+                        section.left_out, section.left_out_replacing, section.list_with
+                    ),
+                );
             }
         }
         out.line(
             0,
-            &format!("current claims in no section: {}", self.elsewhere),
+            &format!(
+                "current claims that no section above selects: {}",
+                self.elsewhere
+            ),
         );
+        if self.retired > 0 {
+            out.line(
+                0,
+                &format!(
+                    "retired claims: {}, {} of them with nothing in their place \
+                     (hogback claim list --state retired)",
+                    self.retired, self.retired_into_nothing
+                ),
+            );
+        }
     }
 }
 
@@ -140,7 +181,8 @@ struct DeclaredSection {
 #[derive(Debug, Serialize)]
 pub struct SchemaView {
     name: String,
-    brief_limit: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    brief_limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     marks: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -199,7 +241,10 @@ impl SchemaView {
 impl Render for SchemaView {
     fn render(&self, out: &mut Text) {
         out.field(0, "schema", &self.name);
-        out.field(0, "brief limit", &self.brief_limit.to_string());
+        let limit = self
+            .brief_limit
+            .map_or_else(|| "none".to_owned(), |limit| limit.to_string());
+        out.field(0, "brief limit", &limit);
         out.field(0, "marks", &shown(self.marks.as_ref()));
         out.field(0, "affair words", &shown(self.affair_words.as_ref()));
         out.field(0, "period words", &shown(self.period_words.as_ref()));

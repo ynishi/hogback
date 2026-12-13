@@ -1,0 +1,20 @@
+id = "01a26fa4-fded-765c-8c58-41a4cad54e6e"
+version = 1
+at = "2026-12-13T13:43:33.613Z"
+state = "current"
+title = "The schema gives the limits of the brief, or none, and a cut says what it hides"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+classifications = [
+    "area=command",
+    "area=schema",
+    "kind=decision",
+]
+grounds = ["01a26fa4-fddc-72bc-b4f1-9c318b4fc217"]
+body = "A schema may leave out the limit of the brief, as it may leave out the limit of a section, and the built-in project schema gives neither: a project's brief is written out and read part by part. A section that does cut says how many of the claims it left out replaced an earlier one and prints the command that lists them, and the brief ends with the number of retired claims and how many were retired into nothing. No claim carries a weight or a pin."
+
+[[pointers]]
+kind = "document"
+target = "books/decision/DEC-10.md"

@@ -19,10 +19,15 @@
 //! - Nothing is stored: the brief is derived from the ledger and the schema.
 //! - Only current claims have a line. A retired claim is named under the
 //!   claim it was retired into, so that the first read shows that the
-//!   writer's mind changed there; a claim retired into nothing is not in the
-//!   brief.
+//!   writer's mind changed there; a claim retired into nothing has no line,
+//!   and the brief says how many there are.
 //! - What a claim replaced is not counted against a limit: the limits count
 //!   what holds now.
+//! - A limit is the schema's to give or to leave out. With no limit nothing
+//!   is cut.
+//! - A cut never hides that there was a change of mind: a section says how
+//!   many of the claims it left out replaced an earlier one, and the brief
+//!   says how many claims of the ledger are retired.
 //! - The claims shown over all sections number at most the schema's limit.
 //!   Sections are filled in the schema's order, so an earlier section is
 //!   never cut for a later one.
@@ -35,7 +40,7 @@
 use super::derive_claim::{current_claims, replaced_by_this};
 use super::derive_period::{OpenPeriod, open_periods};
 use super::schema::{BriefSection, Order, Schema};
-use super::{Claim, Label, Ledger, Title};
+use super::{Claim, ClaimId, Label, Ledger, Retirement, Title};
 
 /// One claim of a brief, with what it replaced.
 #[derive(Debug, Clone)]
@@ -62,16 +67,30 @@ impl<'a> BriefLine<'a> {
 /// One section of a brief, filled.
 #[derive(Debug, Clone)]
 pub struct BriefPart<'a> {
-    title: &'a Title,
+    section: &'a BriefSection,
     lines: Vec<BriefLine<'a>>,
     left_out: usize,
+    left_out_replacing: usize,
 }
 
 impl<'a> BriefPart<'a> {
+    /// The section of the schema this part fills: what it selects is how
+    /// the claims it left out are listed.
+    #[must_use]
+    pub const fn section(&self) -> &'a BriefSection {
+        self.section
+    }
+
     /// The title of the section.
     #[must_use]
     pub const fn title(&self) -> &'a Title {
-        self.title
+        self.section.title()
+    }
+
+    /// How many of the claims left out replaced an earlier claim.
+    #[must_use]
+    pub const fn left_out_replacing(&self) -> usize {
+        self.left_out_replacing
     }
 
     /// The claims shown, in the section's order, each with what it replaced.
@@ -94,6 +113,8 @@ pub struct Brief<'a> {
     parts: Vec<BriefPart<'a>>,
     open: Vec<OpenPeriod<'a>>,
     elsewhere: usize,
+    retired: usize,
+    retired_into_nothing: usize,
 }
 
 impl<'a> Brief<'a> {
@@ -121,6 +142,19 @@ impl<'a> Brief<'a> {
         self.elsewhere
     }
 
+    /// How many claims of the ledger are retired now.
+    #[must_use]
+    pub const fn retired(&self) -> usize {
+        self.retired
+    }
+
+    /// How many of the retired claims were retired into no claim: given up
+    /// with nothing in their place, and so named nowhere in the brief.
+    #[must_use]
+    pub const fn retired_into_nothing(&self) -> usize {
+        self.retired_into_nothing
+    }
+
     /// How many claims the brief shows over all its sections.
     #[must_use]
     pub fn shown(&self) -> usize {
@@ -136,27 +170,35 @@ pub fn brief<'a>(ledger: &'a Ledger, schema: &'a Schema) -> Brief<'a> {
     let mut parts = Vec::new();
     for section in schema.sections() {
         let part = fill(ledger, section, &current, room);
-        room = room.saturating_sub(part.lines.len());
+        room = room.map(|room| room.saturating_sub(part.lines.len()));
         parts.push(part);
     }
     let elsewhere = current
         .iter()
         .filter(|claim| !selected_by_any(schema, claim))
         .count();
+    let retirements: Vec<Option<ClaimId>> = ledger
+        .latest_claims()
+        .filter_map(|claim| claim.state().retirement())
+        .map(Retirement::into)
+        .collect();
     Brief {
         schema: schema.name(),
         parts,
         open: open_periods(ledger),
         elsewhere,
+        retired: retirements.len(),
+        retired_into_nothing: retirements.iter().filter(|into| into.is_none()).count(),
     }
 }
 
-/// The section filled from `current`, showing at most `room` claims.
+/// The section filled from `current`, showing at most `room` claims; all it
+/// selects when neither it nor `room` gives a limit.
 fn fill<'a>(
     ledger: &'a Ledger,
     section: &'a BriefSection,
     current: &[&'a Claim],
-    room: usize,
+    room: Option<usize>,
 ) -> BriefPart<'a> {
     let mut selected: Vec<&Claim> = current
         .iter()
@@ -167,9 +209,16 @@ fn fill<'a>(
     if section.order() == Order::Newest {
         selected.reverse();
     }
-    let take = section.limit().unwrap_or(selected.len()).min(room);
-    let left_out = selected.len().saturating_sub(take);
-    selected.truncate(take);
+    let take = section
+        .limit()
+        .unwrap_or(selected.len())
+        .min(room.unwrap_or(selected.len()))
+        .min(selected.len());
+    let cut = selected.split_off(take);
+    let left_out_replacing = cut
+        .iter()
+        .filter(|claim| !replaced_by_this(ledger, claim.id()).is_empty())
+        .count();
     let lines = selected
         .into_iter()
         .map(|claim| BriefLine {
@@ -178,9 +227,10 @@ fn fill<'a>(
         })
         .collect();
     BriefPart {
-        title: section.title(),
+        section,
         lines,
-        left_out,
+        left_out: cut.len(),
+        left_out_replacing,
     }
 }
 
@@ -217,6 +267,10 @@ mod tests {
     }
 
     fn schema(sections: Vec<BriefSection>, brief_limit: usize) -> Schema {
+        schema_of(sections, Some(brief_limit))
+    }
+
+    fn schema_of(sections: Vec<BriefSection>, brief_limit: Option<usize>) -> Schema {
         let kind = ClassificationRule::new(label("kind"), Arity::One, Allowed::Any, false).unwrap();
         Schema::new(SchemaParts {
             name: label("project"),
@@ -360,5 +414,57 @@ mod tests {
         assert!(lines[1].replaced().is_empty());
         assert_eq!(brief.shown(), 2);
         assert_eq!(brief.parts()[0].left_out(), 0);
+        assert_eq!(brief.retired(), 1);
+        assert_eq!(brief.retired_into_nothing(), 0);
+    }
+
+    #[test]
+    fn with_no_limit_nothing_is_cut() {
+        let ledger = ledger((1..=30).map(|n| claim(n, Some("aim"))).collect());
+        let schema = schema_of(vec![section("Aims", "aim", None, Order::Oldest)], None);
+        let brief = brief(&ledger, &schema);
+        assert_eq!(brief.shown(), 30);
+        assert_eq!(brief.parts()[0].left_out(), 0);
+    }
+
+    #[test]
+    fn a_cut_says_how_many_changes_of_mind_it_hides() {
+        let retire = |old: &Claim, into: Option<u128>| {
+            old.retired(
+                Timestamp::from_millis(90_000).unwrap(),
+                Reason::new("it changed").unwrap(),
+                into.map(ClaimId::from_u128),
+            )
+            .unwrap()
+        };
+        let (first, second, third) = (
+            claim(1, Some("aim")),
+            claim(2, Some("aim")),
+            claim(3, Some("aim")),
+        );
+        let (first_gone, second_gone, third_gone) = (
+            retire(&first, Some(4)),
+            retire(&second, Some(6)),
+            retire(&third, None),
+        );
+        let ledger = ledger(vec![
+            first,
+            first_gone,
+            second,
+            second_gone,
+            third,
+            third_gone,
+            claim(4, Some("aim")),
+            claim(5, Some("aim")),
+            claim(6, Some("aim")),
+        ]);
+        let schema = schema(vec![section("Aims", "aim", Some(1), Order::Newest)], 10);
+        let brief = brief(&ledger, &schema);
+        let part = &brief.parts()[0];
+        assert_eq!(ids(part), vec![6]);
+        assert_eq!(part.left_out(), 2);
+        assert_eq!(part.left_out_replacing(), 1);
+        assert_eq!(brief.retired(), 3);
+        assert_eq!(brief.retired_into_nothing(), 1);
     }
 }

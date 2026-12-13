@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "1d8c900efae29b9bbc2705a348061926fc25fad4",
+      "hash": "sha256:250500fc9daecc52ffaf57946a85aa7d947508cf61502e1e5ad3a9878230202b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "f8b2e06d90fff65031163ce06d1118056df90087",
+      "hash": "sha256:5d98179e064ebe09f7126891fbc4c76afd81879a6bdbeed532c21016506c7a64",
+      "link": "tests",
+      "name": "crates/hogback/tests/cli.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797169413639,
+  "expires": null,
+  "frame": [
+    {
+      "address": "5671c128240d51ee25a89fc39b8f888c0b1f921f",
+      "hash": "sha256:868928500de9e436da42084e4e42317f7a5dac738d4b9dfe533d1d4bcea6c930",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26fa4-fe5e-77ca-b556-3a6c7b61818e",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The limits of the brief are the schema's to give, and a cut brief says what it hides (issues #40, #35); the document was read against the issue and the code",
+  "revision": "d8d16291613116428d85126cd15177dee8e53bac",
+  "seen": "sha256:c76f6ea957ff4cc1eedb8f79f3b4300b0344b735f5c3c90ceb84d77d055d93f6",
+  "seen_address": "80eb6eee66ef1ed9595b9c8f43aefcd61935ee91",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

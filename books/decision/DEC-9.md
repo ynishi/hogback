@@ -17,7 +17,7 @@ title: "A schema is a value of the domain read from `schema.toml`; the writing u
 
 ```text
 name = "project"
-brief_limit = 40
+brief_limit = 40                  # left out: no limit
 marks = ["person", "repo"]        # left out: any mark
 affair_words = ["place"]          # left out: any kind of word
 period_words = ["goal"]           # left out: any kind of word

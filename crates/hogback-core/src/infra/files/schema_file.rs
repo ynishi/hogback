@@ -4,7 +4,7 @@
 //! <ledger>/schema.toml
 //!
 //!   name = "project"
-//!   brief_limit = 40
+//!   brief_limit = 40                  # left out: no limit
 //!   marks = ["person", "repo"]        # left out: any mark
 //!   affair_words = ["place"]          # left out: any kind of word
 //!   period_words = ["goal"]           # left out: any kind of word
@@ -60,7 +60,6 @@ use super::layout;
 /// A schema for a project's ledger: what it aims at, what it is now, and
 /// what was decided, each a section of the brief.
 pub const PROJECT_SCHEMA: &str = r#"name = "project"
-brief_limit = 40
 
 [[classification]]
 name = "kind"
@@ -82,14 +81,12 @@ order = "oldest"
 title = "What it is now"
 classification = "kind"
 value = "state"
-limit = 15
 order = "newest"
 
 [[brief]]
 title = "What was decided"
 classification = "kind"
 value = "decision"
-limit = 15
 order = "newest"
 "#;
 
@@ -98,7 +95,7 @@ order = "newest"
 #[serde(deny_unknown_fields)]
 struct SchemaDto {
     name: String,
-    brief_limit: usize,
+    brief_limit: Option<usize>,
     marks: Option<Vec<String>>,
     affair_words: Option<Vec<String>>,
     period_words: Option<Vec<String>>,
@@ -288,13 +285,22 @@ mod tests {
         let schema = parse_schema(PROJECT_SCHEMA).unwrap();
         assert_eq!(schema.name().as_str(), "project");
         assert_eq!(schema.sections().len(), 3);
-        assert_eq!(schema.brief_limit(), 40);
+        assert_eq!(schema.brief_limit(), None);
+        assert!(
+            schema
+                .sections()
+                .iter()
+                .all(|section| section.limit().is_none())
+        );
         assert_eq!(schema.rules().count(), 2);
     }
 
     #[test]
     fn what_is_left_out_allows_anything() {
+        let schema = parse_schema("name = \"open\"\n").unwrap();
+        assert_eq!(schema.brief_limit(), None);
         let schema = parse_schema("name = \"open\"\nbrief_limit = 5\n").unwrap();
+        assert_eq!(schema.brief_limit(), Some(5));
         assert_eq!(schema.marks(), &Allowed::Any);
         assert_eq!(schema.affair_words(), &Allowed::Any);
         assert!(schema.sections().is_empty());

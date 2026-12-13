@@ -1,0 +1,76 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "9ade23b0032a8ab5f673c4d1dfe474ae1c446410",
+      "hash": "sha256:c8966c6d326dc37f2e6e428d99400b07df9deb1859163ceecc1fb72d328d17b6",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "f20903893666e011019005258e6ec9f709ba09ae",
+      "hash": "sha256:d136c21c09356162acc68aee9e51d75a56623c4ff273f293e36ed79b6442566a",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "e8f916b6afee0d84fbcded4c7a0ae1f5fffce2c8",
+      "hash": "sha256:cd7c6a4bb793fc250dabdeb831575659c2b8a558da5d7de27aad15af47283759",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/schema_file.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "363aa4a6f7c9ddaa7731ea4ab9b9228d13371c26",
+      "hash": "sha256:84fe148c0340df94af6158668d7335fed4a8da8f05db9afdd1c9bc4078b88e9c",
+      "link": "tests",
+      "name": "crates/hogback/src/run/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "9d5b9b2506f66399778bcdf2dacffadd832a0a5d",
+      "hash": "sha256:c7abced1ad41d56c79902d774967c3d6b1d671aa509bbc212b6303bd756ea85d",
+      "link": "tests",
+      "name": "crates/hogback/src/view/extra.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797169413639,
+  "expires": null,
+  "frame": [
+    {
+      "address": "2d91c00337b56b631742bd5ff3108fcd3f23f345",
+      "hash": "sha256:aa099f8b4d74f9e1d5063175480e1421564dd7a671935a437348445a0c22f0a5",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "9"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba10519177f5"
+    }
+  ],
+  "id": "01a26fa4-fe4c-7042-8360-67fa12fc736b",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The limits of the brief are the schema's to give, and a cut brief says what it hides (issues #40, #35); the document was read against the issue and the code",
+  "revision": "d8d16291613116428d85126cd15177dee8e53bac",
+  "seen": "sha256:c8ae3b173f787536fa67eb4c9e46647d54c67e2da53a0e58c257d41ae8433ea5",
+  "seen_address": "dbb25a04c0eeb56dabb734f71e4ae4d67a93d1b5",
+  "subject": "01a26e38-1c76-74b6-b478-ba11ec43084a",
+  "v": 1,
+  "verb": "approve"
+}

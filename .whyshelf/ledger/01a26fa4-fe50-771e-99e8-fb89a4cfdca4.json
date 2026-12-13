@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797169413639,
+  "expires": null,
+  "frame": [],
+  "id": "01a26fa4-fe50-771e-99e8-fb89a4cfdca4",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The limits of the brief are the schema's to give, and a cut brief says what it hides (issues #40, #35); the document was read against the issue and the code",
+  "revision": "d8d16291613116428d85126cd15177dee8e53bac",
+  "seen": "sha256:51916a2b289df590b0e02e6cd2537c713c77e1171de784fabbe105b140c5ac2a",
+  "seen_address": "f9d66ae889717d65e44f6e88ca1c4564aae21bb8",
+  "subject": "01a26e38-1c76-74b6-b478-ba12ebb77c39",
+  "v": 1,
+  "verb": "approve"
+}
