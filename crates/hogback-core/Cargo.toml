@@ -1,0 +1,16 @@
+[package]
+name = "hogback-core"
+description = "Core (SDK) of hogback: A ledger of affairs, the claims that stand on them, and the periods that hold them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+arch-lint.workspace = true
