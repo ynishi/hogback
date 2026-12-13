@@ -1,0 +1,14 @@
+id = "01a26e40-7e97-7574-b612-87a8eed67e9d"
+at = "2026-12-13T07:14:10.199Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e21-7258-a632-e2436098e9db",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+refs = ["01a26e40-7e76-7136-b9d5-0c67865cd164"]
+body = "The first version of the ledger was written in one step, without a build in between: the domain, the use cases and their ports, the in-memory and the file store, and the command."
+
+[[sources]]
+kind = "commit"
+target = "ade8dc4"

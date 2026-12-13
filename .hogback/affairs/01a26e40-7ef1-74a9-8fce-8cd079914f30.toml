@@ -1,0 +1,5 @@
+id = "01a26e40-7ef1-74a9-8fce-8cd079914f30"
+at = "2026-12-13T07:14:10.289Z"
+on = "2026-12-13"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+body = "Two planned milestones were dropped: use by a coding agent through a skill and hooks, and a first release. Neither is about the model, and the implementation ends with the schema and the brief."

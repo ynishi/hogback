@@ -1,0 +1,23 @@
+id = "01a26e40-7f10-7714-be8a-8a9372633fa3"
+version = 1
+at = "2026-12-13T07:14:10.320Z"
+state = "current"
+title = "Records are only added; what changed is a new record and a link"
+about = ["01a26e40-7e18-7010-8508-bede29a702df"]
+classifications = [
+    "area=model",
+    "kind=decision",
+]
+body = "An affair is never changed, and a claim, a subject or a period changes only by a new version. What holds now is derived on read and never stored."
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-2.md"
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-3.md"
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-4.md"

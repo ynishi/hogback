@@ -1,0 +1,24 @@
+id = "01a26e40-7f8c-75e7-b0e1-7f2b38ad047e"
+version = 1
+at = "2026-12-13T07:14:10.444Z"
+state = "current"
+title = "The schema use cases and the schema and brief commands have no test of their own"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+classifications = [
+    "area=schema",
+    "area=tests",
+    "kind=state",
+]
+grounds = ["01a26e40-7ea9-724d-8a8d-2e845f642002"]
+body = "The rules of the schema and the brief have unit tests. The use cases that ask the schema before writing, the schema and brief commands, and subject unalias are not run by any test."
+
+[[pointers]]
+kind = "file"
+target = "books/verification/V-8.md"
+
+[[pointers]]
+kind = "file"
+target = "books/verification/V-9.md"

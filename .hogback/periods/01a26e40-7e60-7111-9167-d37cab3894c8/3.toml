@@ -1,0 +1,10 @@
+id = "01a26e40-7e60-7111-9167-d37cab3894c8"
+version = 3
+name = "Record and read back"
+state = "closed"
+within = "01a26e40-7e52-7487-b48b-2fac45c7af2e"
+subjects = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e21-7258-a632-e2436098e9db",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]

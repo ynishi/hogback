@@ -1,0 +1,12 @@
+id = "01a26e40-7f1a-7087-9c1d-89774c7d5007"
+version = 1
+at = "2026-12-13T07:14:10.330Z"
+state = "current"
+title = "The core keeps no current period"
+about = ["01a26e40-7e18-7010-8508-bede29a702df"]
+classifications = [
+    "area=model",
+    "kind=decision",
+]
+grounds = ["01a26e40-7e87-77a2-9d77-a2e061c44ae3"]
+body = "The periods an affair is placed in are named on each call. Which period the writer is in belongs to the caller; the open periods are derived."

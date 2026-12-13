@@ -1,0 +1,9 @@
+id = "01a26e40-7e76-7136-b9d5-0c67865cd164"
+at = "2026-12-13T07:14:10.166Z"
+on = "2026-12-13"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+body = "The workspace skeleton was added: an umbrella crate with the command behind a feature, a core with the layers domain, app and infra, the documents of a repository that develops in public, and the whyshelf gate. There was no code yet."
+
+[[sources]]
+kind = "commit"
+target = "152f0e3"

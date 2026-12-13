@@ -1,0 +1,32 @@
+name = "project"
+brief_limit = 40
+
+[[classification]]
+name = "kind"
+arity = "one"
+values = ["aim", "state", "decision"]
+required = true
+
+[[classification]]
+name = "area"
+arity = "many"
+
+[[brief]]
+title = "Where it is heading"
+classification = "kind"
+value = "aim"
+order = "oldest"
+
+[[brief]]
+title = "What it is now"
+classification = "kind"
+value = "state"
+limit = 15
+order = "newest"
+
+[[brief]]
+title = "What was decided"
+classification = "kind"
+value = "decision"
+limit = 15
+order = "newest"

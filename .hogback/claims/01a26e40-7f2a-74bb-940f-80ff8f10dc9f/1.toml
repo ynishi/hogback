@@ -1,0 +1,16 @@
+id = "01a26e40-7f2a-74bb-940f-80ff8f10dc9f"
+version = 1
+at = "2026-12-13T07:14:10.346Z"
+state = "current"
+title = "Who was present at an affair counts every version of the period"
+about = ["01a26e40-7e18-7010-8508-bede29a702df"]
+classifications = [
+    "area=model",
+    "kind=decision",
+]
+grounds = ["01a26e40-7ecd-7573-a1b8-73128ad547c0"]
+body = "A subject is present directly at an affair when it was attached, in any version, to a period that holds the affair. Restating a period later does not change who had been there."
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-4.md"

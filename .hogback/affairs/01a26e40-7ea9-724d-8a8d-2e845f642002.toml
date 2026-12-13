@@ -1,0 +1,13 @@
+id = "01a26e40-7ea9-724d-8a8d-2e845f642002"
+at = "2026-12-13T07:14:10.217Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+refs = ["01a26e40-7e97-7574-b612-87a8eed67e9d"]
+body = "The schema of a ledger and the brief it lays out were added: a ledger may declare its classifications, marks and kinds of word, a write the schema does not allow is refused, and the first read is laid out by sections within a limit."
+
+[[sources]]
+kind = "commit"
+target = "f705827"

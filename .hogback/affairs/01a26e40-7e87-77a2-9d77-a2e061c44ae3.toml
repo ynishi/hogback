@@ -1,0 +1,9 @@
+id = "01a26e40-7e87-77a2-9d77-a2e061c44ae3"
+at = "2026-12-13T07:14:10.183Z"
+on = "2026-12-13"
+about = ["01a26e40-7e18-7010-8508-bede29a702df"]
+body = "It was decided that the core keeps no current period. The caller names the periods on each call, and the periods open now are derived from the records."
+
+[[sources]]
+kind = "file"
+target = "books/decision/DEC-6.md"

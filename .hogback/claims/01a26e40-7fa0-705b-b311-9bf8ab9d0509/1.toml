@@ -1,0 +1,12 @@
+id = "01a26e40-7fa0-705b-b311-9bf8ab9d0509"
+version = 1
+at = "2026-12-13T07:14:10.464Z"
+state = "current"
+title = "The plan ends with the schema and the brief"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+classifications = [
+    "area=plan",
+    "kind=state",
+]
+grounds = ["01a26e40-7ef1-74a9-8fce-8cd079914f30"]
+body = "The milestones for use by an agent and for a first release were dropped. What is left open is in the issues of the repository."

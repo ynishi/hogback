@@ -1,0 +1,16 @@
+id = "01a26e40-7ecd-7573-a1b8-73128ad547c0"
+at = "2026-12-13T07:14:10.253Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+refs = [
+    "01a26e40-7e97-7574-b612-87a8eed67e9d",
+    "01a26e40-7ea9-724d-8a8d-2e845f642002",
+]
+body = "One review of the model found three places where a later change rewrote or condemned what was already written: who was present at an affair was read from the latest version of a period; the schema check listed affairs that can never be changed; and two subjects with one name after a merge could never be told apart. All three were fixed. A fourth point, about the order of the brief, was not taken."
+
+[[sources]]
+kind = "commit"
+target = "6bf891a"

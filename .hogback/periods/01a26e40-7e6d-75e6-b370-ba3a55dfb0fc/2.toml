@@ -1,0 +1,6 @@
+id = "01a26e40-7e6d-75e6-b370-ba3a55dfb0fc"
+version = 2
+name = "Classifications by schema"
+state = "open"
+within = "01a26e40-7e52-7487-b48b-2fac45c7af2e"
+subjects = ["01a26e40-7e34-7593-9ce2-52a2b98178e7"]

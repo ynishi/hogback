@@ -1,0 +1,9 @@
+id = "01a26e40-7e7f-775d-bd68-6486c8dcd4d0"
+at = "2026-12-13T07:14:10.175Z"
+on = "2026-12-13"
+about = ["01a26e40-7e21-7258-a632-e2436098e9db"]
+body = "Before any code was written, the plan for the store was changed from a local database file to text files kept in the repository: a ledger of a project should be diffed, reviewed and merged with the work it speaks about, and a binary file allows none of that."
+
+[[sources]]
+kind = "file"
+target = "books/decision/DEC-7.md"

@@ -1,0 +1,17 @@
+id = "01a26e40-7f81-766f-8701-84e779107f67"
+version = 1
+at = "2026-12-13T07:14:10.433Z"
+state = "current"
+title = "The first version, with the schema and the brief, is on main and its checks pass"
+about = ["01a26e40-7e13-746f-ac53-20d82a7e1ea3"]
+classifications = [
+    "area=command",
+    "area=core",
+    "kind=state",
+]
+grounds = [
+    "01a26e40-7eb7-77a3-ab8f-bb06fd3a0ad9",
+    "01a26e40-7ecd-7573-a1b8-73128ad547c0",
+    "01a26e40-7ee0-708a-8df4-255b913ebb76",
+]
+body = "The domain, the use cases, the file store, the command, the schema and the brief are on main. Formatting, clippy with warnings denied, the tests, rustdoc with warnings denied, cargo deny and the books gate pass."

@@ -1,0 +1,17 @@
+id = "01a26e40-7f34-75fd-ad71-74fb7fff922a"
+version = 1
+at = "2026-12-13T07:14:10.357Z"
+state = "current"
+title = "The schema does not judge what cannot change"
+about = ["01a26e40-7e34-7593-9ce2-52a2b98178e7"]
+classifications = [
+    "area=model",
+    "area=schema",
+    "kind=decision",
+]
+grounds = ["01a26e40-7ecd-7573-a1b8-73128ad547c0"]
+body = "A schema check lists only what a new version can bring within the schema: current claims, subjects and periods. An affair and a retired claim stay as they were written."
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-9.md"

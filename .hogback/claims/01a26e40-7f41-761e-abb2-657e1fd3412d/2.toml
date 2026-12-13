@@ -1,0 +1,13 @@
+id = "01a26e40-7f41-761e-abb2-657e1fd3412d"
+version = 2
+at = "2026-12-13T07:14:10.385Z"
+state = "retired"
+into = "01a26e40-7f51-7129-baf6-565817eccf64"
+reason = "A database file is binary: it cannot be diffed, reviewed or merged with the work the ledger speaks about."
+title = "The store keeps records in a local database file"
+about = ["01a26e40-7e21-7258-a632-e2436098e9db"]
+classifications = [
+    "area=store",
+    "kind=decision",
+]
+body = "The first plan for the store: records and versions in one local database file."

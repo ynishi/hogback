@@ -1,0 +1,16 @@
+id = "01a26e40-7f51-7129-baf6-565817eccf64"
+version = 1
+at = "2026-12-13T07:14:10.385Z"
+state = "current"
+title = "The ledger is text files in the repository, one record and one version per file"
+about = ["01a26e40-7e21-7258-a632-e2436098e9db"]
+classifications = [
+    "area=store",
+    "kind=decision",
+]
+grounds = ["01a26e40-7e7f-775d-bd68-6486c8dcd4d0"]
+body = "A ledger is a directory of TOML files: one record per file, so records written on two branches merge, and one version per file named by its number, so two next versions of one aggregate collide on one path. The command never calls git."
+
+[[pointers]]
+kind = "file"
+target = "books/decision/DEC-7.md"

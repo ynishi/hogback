@@ -1,0 +1,13 @@
+id = "01a26e40-7ee0-708a-8df4-255b913ebb76"
+at = "2026-12-13T07:14:10.272Z"
+on = "2026-12-13"
+about = ["01a26e40-7e3d-73a6-9b04-d378c7a3a51a"]
+refs = [
+    "01a26e40-7eb7-77a3-ab8f-bb06fd3a0ad9",
+    "01a26e40-7ecd-7573-a1b8-73128ad547c0",
+]
+body = "The books were written after the code they describe: ten findings, requirements, decisions and verifications, forty documents, stating the ledger as it is implemented. The maintainer had the agent in charge run the approvals in the maintainer's name."
+
+[[sources]]
+kind = "commit"
+target = "ccf3b87"
