@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797171359486,
+  "expires": null,
+  "frame": [],
+  "id": "01a26fc2-af50-70f8-8c4b-54af608ed0cb",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The brief says how recent the ledger is (issue #46); the document was read against the issue and the code",
+  "revision": "3899360ac6e915d1603a00360387dc461f287eb5",
+  "seen": "sha256:14d23331fcd06b03407769988c352b7e1f5d9fe1858681c6cb807d742fed63ef",
+  "seen_address": "dddd28d7f312acd3902dd9218687a54ab8e21319",
+  "subject": "01a26e38-1c76-74b6-b478-ba12ebb77c39",
+  "v": 1,
+  "verb": "approve"
+}

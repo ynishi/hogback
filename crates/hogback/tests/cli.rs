@@ -740,6 +740,14 @@ fn the_brief_names_under_a_claim_what_it_replaced_and_why() {
     assert_eq!(decided["replaced"][0]["reason"], REASON);
     assert_eq!(value["retired"], 1);
     assert_eq!(value["retired_into_nothing"], 0);
+    assert_eq!(value["last_happened"], "2026-12-12");
+    let written = value["last_written"].as_str().unwrap();
+    assert!(
+        after.lines().nth(1).unwrap().starts_with(&format!(
+            "as of: the last affair happened 2026-12-12; last written {written}."
+        )),
+        "{after}"
+    );
     assert!(
         after.contains("retired claims: 1, 0 of them with nothing in their place"),
         "{after}"

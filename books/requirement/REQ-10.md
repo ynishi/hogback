@@ -11,5 +11,6 @@ title: "The first read is laid out by the schema, stays within the limit it give
 - What a section selects and does not show is counted, and so are the current claims no section selects; nothing is dropped in silence. The reader is told how to list what a section left out.
 - A cut does not hide a change of mind: a section says how many of the claims it left out replaced an earlier one.
 - The first read says how many claims are retired, and how many of them were given up with nothing in their place.
+- It says how recent it is: the latest day an affair happened and when the ledger was last written to.
 - The course of the work is part of it: every period, open or closed, in the order its affairs happened, with the days they cover and the periods within it.
 - It is derived from the ledger and the schema; nothing is stored.

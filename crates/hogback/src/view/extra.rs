@@ -4,6 +4,7 @@ use serde::Serialize;
 
 use hogback_core::app::SchemaReport;
 use hogback_core::domain::{Allowed, Brief, BriefSection, Ledger, Schema};
+use hogback_core::infra::time_text;
 
 use super::item::render_course;
 use super::{ClaimRow, PeriodInTimeRow, PeriodRow, Render, Text};
@@ -39,6 +40,12 @@ struct SectionView {
 #[derive(Debug, Serialize)]
 pub struct BriefView {
     schema: String,
+    /// The latest day an affair happened; left out when there is none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_happened: Option<String>,
+    /// The latest time anything was written; left out when nothing was.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_written: Option<String>,
     open_periods: Vec<OpenView>,
     /// Every period, by when its affairs happened, each followed by the
     /// periods within it.
@@ -100,6 +107,8 @@ impl BriefView {
             .collect();
         BriefView {
             schema: brief.schema().as_str().to_owned(),
+            last_happened: brief.last_happened().map(|day| day.to_string()),
+            last_written: brief.last_written().map(time_text::format),
             open_periods,
             periods: brief
                 .course()
@@ -118,6 +127,15 @@ impl BriefView {
 impl Render for BriefView {
     fn render(&self, out: &mut Text) {
         out.line(0, &format!("brief (schema {})", self.schema));
+        if let (Some(happened), Some(written)) = (&self.last_happened, &self.last_written) {
+            out.line(
+                0,
+                &format!(
+                    "as of: the last affair happened {happened}; last written {written}. \
+                     Nothing later is in the ledger."
+                ),
+            );
+        }
         render_course(out, &self.periods);
         for section in &self.sections {
             out.line(0, &format!("{}:", section.title));

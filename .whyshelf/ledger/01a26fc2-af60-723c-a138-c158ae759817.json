@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "ab67a0ca1776c9c9367f5b9370cbd700363f5ac1",
+      "hash": "sha256:35b06fb2abc6d1e75dd5d8137ece5e576edd72eea04401f986dd2b18745e9af7",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "166792864d2cef0885ad101a46592334f952926f",
+      "hash": "sha256:b64f2723018d5b408d5737f4ce0f09a0667852c4a7168bed46d481fe2245d76d",
+      "link": "tests",
+      "name": "crates/hogback/tests/cli.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797171359486,
+  "expires": null,
+  "frame": [
+    {
+      "address": "da1826488b30d476dd54d91e44d7c5d9a5d5754d",
+      "hash": "sha256:19a8edc4fd615bdc316a393a6da46978c2027a1136ae1a53dfb2c1a7d17c955e",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26fc2-af60-723c-a138-c158ae759817",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The brief says how recent the ledger is (issue #46); the document was read against the issue and the code",
+  "revision": "3899360ac6e915d1603a00360387dc461f287eb5",
+  "seen": "sha256:6e02b0df851affa19fa40cb97fa6551fd2b9516cc10706549a4817d7e709d451",
+  "seen_address": "7d6646d906fb296b3eb56cc4a0a3c541b5e63539",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

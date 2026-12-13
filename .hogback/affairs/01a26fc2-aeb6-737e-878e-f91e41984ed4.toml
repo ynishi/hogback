@@ -1,0 +1,17 @@
+id = "01a26fc2-aeb6-737e-878e-f91e41984ed4"
+at = "2026-12-13T14:15:59.414Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+refs = ["01a26fa4-fddc-72bc-b4f1-9c318b4fc217"]
+body = "A session doing real work on a project used one of the trial ledgers: it read the brief, wrote five affairs and four claims, replaced one claim and reworded two. The brief was enough to start from, and the help and the refusals were enough to write. Its heaviest report: a decision the ledger showed as holding had been undone in the repository weeks before, `check` said sound, and the mismatch was found only by comparing the claim with the tree by hand. And the brief gave no day to compare with today, though the history it held had ended months earlier. The brief now says the day the last affair happened and when the ledger was last written. Finding claims that no longer match what they point at is an open issue: it would read outside the ledger, which the core does not do."
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/45"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/46"

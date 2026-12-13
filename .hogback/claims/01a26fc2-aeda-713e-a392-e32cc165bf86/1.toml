@@ -1,0 +1,20 @@
+id = "01a26fc2-aeda-713e-a392-e32cc165bf86"
+version = 1
+at = "2026-12-13T14:15:59.451Z"
+state = "current"
+title = "The brief says how recent the ledger is, and judges no claim against the world"
+about = [
+    "01a26e40-7e18-7010-8508-bede29a702df",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+classifications = [
+    "area=command",
+    "area=core",
+    "kind=decision",
+]
+grounds = ["01a26fc2-aeb6-737e-878e-f91e41984ed4"]
+body = "The second line of the brief gives the latest day an affair happened and the latest time anything was written, both read from the records. A reader has a day to compare with today. No claim carries a freshness or an expiry, and the ledger does not say whether a claim still holds outside it: a claim stops holding when someone retires it."
+
+[[pointers]]
+kind = "document"
+target = "books/decision/DEC-10.md"

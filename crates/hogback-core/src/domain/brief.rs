@@ -27,6 +27,10 @@
 //! - The course of the work is part of the first read: every period, closed
 //!   ones included, in the order its affairs happened and with the periods
 //!   within it. The limits do not cut it.
+//! - The brief says how recent it is: the latest day an affair happened and
+//!   the latest time anything was written. A ledger knows nothing newer than
+//!   its records, and a reader who is given a brief takes it for the present
+//!   unless it says otherwise.
 //! - A limit is the schema's to give or to leave out. With no limit nothing
 //!   is cut.
 //! - A cut never hides that there was a change of mind: a section says how
@@ -44,7 +48,8 @@
 use super::derive_claim::{current_claims, replaced_by_this};
 use super::derive_period::{OpenPeriod, PeriodInTime, open_periods, periods_in_time};
 use super::schema::{BriefSection, Order, Schema};
-use super::{Claim, ClaimId, Label, Ledger, Retirement, Title};
+use super::time::Day;
+use super::{Affair, Claim, ClaimId, Label, Ledger, Placement, Retirement, Timestamp, Title};
 
 /// One claim of a brief, with what it replaced.
 #[derive(Debug, Clone)]
@@ -117,6 +122,8 @@ pub struct Brief<'a> {
     parts: Vec<BriefPart<'a>>,
     open: Vec<OpenPeriod<'a>>,
     course: Vec<PeriodInTime<'a>>,
+    last_happened: Option<Day>,
+    last_written: Option<Timestamp>,
     elsewhere: usize,
     retired: usize,
     retired_into_nothing: usize,
@@ -146,6 +153,22 @@ impl<'a> Brief<'a> {
     #[must_use]
     pub fn course(&self) -> &[PeriodInTime<'a>] {
         &self.course
+    }
+
+    /// The latest day any affair of the ledger happened; `None` when it
+    /// holds no affair. What the ledger says is no newer than its records:
+    /// a reader compares this day with today.
+    #[must_use]
+    pub const fn last_happened(&self) -> Option<Day> {
+        self.last_happened
+    }
+
+    /// When the ledger was last written to: the latest time of writing of
+    /// an affair, a placement or a version of a claim; `None` when it holds
+    /// none of them.
+    #[must_use]
+    pub const fn last_written(&self) -> Option<Timestamp> {
+        self.last_written
     }
 
     /// How many current claims no section selects.
@@ -199,10 +222,25 @@ pub fn brief<'a>(ledger: &'a Ledger, schema: &'a Schema) -> Brief<'a> {
         parts,
         open: open_periods(ledger),
         course: periods_in_time(ledger),
+        last_happened: ledger.affairs().values().map(Affair::latest).max(),
+        last_written: last_written(ledger),
         elsewhere,
         retired: retirements.len(),
         retired_into_nothing: retirements.iter().filter(|into| into.is_none()).count(),
     }
+}
+
+/// The latest time of writing of an affair, a placement or a version of a
+/// claim.
+fn last_written(ledger: &Ledger) -> Option<Timestamp> {
+    let affairs = ledger.affairs().values().map(Affair::at);
+    let placements = ledger.placements().iter().map(Placement::at);
+    let claims = ledger
+        .claims()
+        .values()
+        .flat_map(|history| history.versions())
+        .map(Claim::at);
+    affairs.chain(placements).chain(claims).max()
 }
 
 /// The section filled from `current`, showing at most `room` claims; all it
@@ -429,6 +467,28 @@ mod tests {
         assert_eq!(brief.parts()[0].left_out(), 0);
         assert_eq!(brief.retired(), 1);
         assert_eq!(brief.retired_into_nothing(), 0);
+    }
+
+    #[test]
+    fn the_brief_says_when_the_ledger_was_last_written() {
+        let schema = schema(vec![section("Aims", "aim", None, Order::Oldest)], 10);
+        let empty = ledger(Vec::new());
+        assert_eq!(brief(&empty, &schema).last_written(), None);
+        assert_eq!(brief(&empty, &schema).last_happened(), None);
+
+        let old = claim(1, Some("aim"));
+        let gone = old
+            .retired(
+                Timestamp::from_millis(9_000).unwrap(),
+                Reason::new("no longer the aim").unwrap(),
+                None,
+            )
+            .unwrap();
+        let ledger = ledger(vec![old, gone, claim(2, Some("aim"))]);
+        assert_eq!(
+            brief(&ledger, &schema).last_written(),
+            Some(Timestamp::from_millis(9_000).unwrap())
+        );
     }
 
     #[test]
