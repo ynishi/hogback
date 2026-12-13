@@ -15,3 +15,11 @@ readme = "README.md"
 [workspace.dependencies]
 hogback-core = { path = "crates/hogback-core", version = "0.1.0" }
 arch-lint = "0.11"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+serde_json = "1"
+uuid = { version = "1", features = ["v7"] }
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+tempfile = "3"

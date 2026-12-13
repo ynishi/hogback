@@ -11,6 +11,12 @@ documentation.workspace = true
 readme.workspace = true
 
 [dependencies]
+thiserror.workspace = true
+serde.workspace = true
+toml.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
 
 [dev-dependencies]
 arch-lint.workspace = true
+tempfile.workspace = true
