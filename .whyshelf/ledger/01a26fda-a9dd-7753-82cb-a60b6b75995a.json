@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797172930809,
+  "expires": null,
+  "frame": [],
+  "id": "01a26fda-a9dd-7753-82cb-a60b6b75995a",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Five faults of the first version are fixed (issues #28 to #32); the document was read against the issues and the code",
+  "revision": "9990b91b3b6b1d61c2cca2c8cc7e95b23a60d646",
+  "seen": "sha256:d36d6815eb2464f67d626c58dfe889886a28061278a4c6a81d55729185a874f0",
+  "seen_address": "cbd392ecaecaabd7aa58d16755a70ac2e3ea683c",
+  "subject": "01a26e38-1c76-74b6-b478-ba06d170c252",
+  "v": 1,
+  "verb": "approve"
+}

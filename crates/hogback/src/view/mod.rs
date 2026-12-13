@@ -20,7 +20,7 @@ mod show;
 
 use serde::Serialize;
 
-use hogback_core::domain::{Affair, Claim, Period, Placement, Subject};
+use hogback_core::domain::{Affair, AffairId, Claim, ClaimId, Period, Placement, Subject};
 
 pub use extra::{BriefView, SchemaCheckView, SchemaView};
 pub use item::{AffairRow, ClaimRow, PeriodInTimeRow, PeriodRow, SubjectRow};
@@ -65,6 +65,11 @@ pub enum View {
 }
 
 impl View {
+    /// Whether this is the result of a command that wrote to the ledger.
+    pub fn is_written(&self) -> bool {
+        matches!(self, Self::Written(_))
+    }
+
     /// The result as plain lines, each ended by a line break.
     pub fn text(&self) -> String {
         let mut out = Text::default();
@@ -182,6 +187,12 @@ impl Written {
     pub fn new(written: Vec<WrittenItem>) -> Written {
         Written { written }
     }
+
+    /// The same, with `first` written before the rest.
+    pub fn after(mut self, first: WrittenItem) -> Written {
+        self.written.insert(0, first);
+        self
+    }
 }
 
 impl Render for Written {
@@ -236,11 +247,22 @@ impl WrittenItem {
         Self::versioned("claim", claim.id().to_string(), claim.version().get())
     }
 
+    /// Version 1 of a claim known only by its id: the new claim of a
+    /// replacement that failed before the old one was retired.
+    pub fn first_version_of_claim(claim: ClaimId) -> WrittenItem {
+        Self::versioned("claim", claim.to_string(), 1)
+    }
+
     /// An affair.
     pub fn affair(affair: &Affair) -> WrittenItem {
+        Self::affair_id(affair.id())
+    }
+
+    /// An affair known only by its id.
+    pub fn affair_id(affair: AffairId) -> WrittenItem {
         WrittenItem {
             kind: "affair",
-            id: affair.id().to_string(),
+            id: affair.to_string(),
             version: None,
             affair: None,
             period: None,

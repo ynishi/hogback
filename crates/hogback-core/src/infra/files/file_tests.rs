@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::app::ports::{Journal, ReadBook, Shelf, Unreadable};
+use crate::app::ports::{Journal, ReadBook, Shelf, StoreError, Unreadable};
 use crate::domain::{Claim, Period, Subject};
 use crate::infra::test_fixtures as fx;
 
@@ -349,4 +349,66 @@ fn the_next_version_written_on_both_copies_collides_on_one_path() {
     let ours_text = files_under(ours.root()).remove(&path).unwrap();
     let theirs_text = files_under(theirs.root()).remove(&path).unwrap();
     assert_ne!(ours_text, theirs_text);
+}
+
+#[test]
+fn a_write_after_the_ledger_directory_is_gone_writes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let ledger = new_ledger(dir.path());
+    let root = ledger.root().to_path_buf();
+    fs::remove_dir_all(&root).unwrap();
+
+    let affair = ledger.append_affair(&fx::affair_one()).unwrap_err();
+    assert!(
+        matches!(&affair, StoreError::Unavailable { detail } if detail.contains("no longer a ledger")),
+        "{affair}"
+    );
+    let claim = Shelf::<Claim>::add_version(&ledger, &fx::claim_two()).unwrap_err();
+    assert!(
+        matches!(&claim, StoreError::Unavailable { detail } if detail.contains("no longer a ledger")),
+        "{claim}"
+    );
+    assert!(!root.exists());
+}
+
+#[test]
+fn a_version_that_cannot_be_read_is_named_when_it_is_in_the_way() {
+    let dir = tempfile::tempdir().unwrap();
+    let ledger = new_ledger(dir.path());
+    Shelf::<Claim>::add_version(&ledger, &fx::claim_two()).unwrap();
+    let second = fx::claim_two_retired();
+    Shelf::<Claim>::add_version(&ledger, &second).unwrap();
+    let path = ledger.root().join(format!("claims/{}/2.toml", fx::C2));
+    fs::write(&path, "<<<<<<< ours\nstate = \"current\"\n=======\n").unwrap();
+
+    // A reader skips version 2, so a writer offers version 2 again.
+    let reading = ledger.read().unwrap();
+    assert_eq!(
+        reading
+            .ledger
+            .latest_claim(second.id())
+            .unwrap()
+            .version()
+            .get(),
+        1
+    );
+    let refused = Shelf::<Claim>::add_version(&ledger, &second).unwrap_err();
+    let StoreError::Unavailable { detail } = &refused else {
+        panic!("{refused}");
+    };
+    assert!(
+        detail.contains("version 2 of the claim") && detail.contains("cannot be read"),
+        "{detail}"
+    );
+    assert!(
+        detail.contains("2.toml") && detail.contains("check"),
+        "{detail}"
+    );
+
+    // A version that is there and can be read is still a clash.
+    fs::write(&path, encode(&claim_to_dto(&second)).unwrap()).unwrap();
+    assert!(matches!(
+        Shelf::<Claim>::add_version(&ledger, &second),
+        Err(StoreError::VersionClash { .. })
+    ));
 }

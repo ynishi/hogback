@@ -1,10 +1,20 @@
 //! The one error of the command: why it refused or failed.
 //!
-//! Every variant exits `1`. Every variant except
-//! [`CliError::MadeNotOpened`] means nothing was written; that one says what
-//! was. A refusal of the domain or of a use case is passed through with its
-//! own message; the variants of this module are about the command line and
-//! the input files.
+//! Every variant exits `1`. Every variant except [`CliError::Partial`] and
+//! [`CliError::OutputAfterWrite`] means nothing was written. A refusal of the
+//! domain or of a use case is passed through with its own message; the
+//! variants of this module are about the command line and the input files.
+//!
+//! ```text
+//!  exit 1 after a write, the only cases:
+//!   Partial ............ the store failed between two writes of one command
+//!     affair write / affair place   the affair, or some placements, written
+//!     claim replace                 the new claim written, the old not retired
+//!     period new --open             the period made, not opened
+//!       stdout: what was written, in the usual form (text or JSON)
+//!       stderr: what is missing and how to finish
+//!   OutputAfterWrite ... everything was written; stdout could not be written
+//! ```
 //!
 //! # Errors
 //!
@@ -24,7 +34,12 @@
 //! - [`CliError::NotFound`]: `show` was given a full id the ledger does not
 //!   hold.
 //! - [`CliError::MadeNotOpened`]: `period new --open` made the period and
-//!   could not open it. Open it with `period open`.
+//!   could not open it. Open it with `period open`. It travels inside a
+//!   [`CliError::Partial`] that names the period made.
+//! - [`CliError::Partial`]: part was written; see the figure above. A script
+//!   reads what was written from stdout, as after a success.
+//! - [`CliError::OutputAfterWrite`]: the write was done and could not be
+//!   reported. Read the ledger back; repeating the command would write twice.
 //! - [`CliError::TagsInReword`]: a reword file holds `tags`. Set tags with
 //!   `claim tag`.
 //! - [`CliError::Output`], [`CliError::Json`]: the result could not be
@@ -38,6 +53,8 @@ use hogback_core::domain::{
     ClaimError, PeriodId, PointerError, TextError, TimeError, VersionError,
 };
 use hogback_core::infra::{LedgerError, SchemaFileError};
+
+use crate::view::{Written, WrittenItem};
 
 /// Why the command refused or failed.
 #[derive(Debug, thiserror::Error)]
@@ -168,17 +185,72 @@ pub enum CliError {
          set --file <path>`"
     )]
     NoSchema,
+    /// The command wrote part of what it was asked and then failed. What it
+    /// wrote is printed on stdout in the usual form before the error is
+    /// reported; the wrapped error says what is missing and how to finish.
+    #[error("{source}")]
+    Partial {
+        /// What was written, in the order it was written.
+        written: Written,
+        /// Why the rest was not.
+        #[source]
+        source: Box<CliError>,
+    },
     /// The result could not be written.
     #[error("could not write the result: {0}")]
     Output(#[source] io::Error),
+    /// The command wrote to the ledger, and then its result could not be
+    /// printed.
+    #[error(
+        "the ledger was written to, but what was written could not be printed ({0}): read it \
+         back with `hogback read`, and do not repeat the command"
+    )]
+    OutputAfterWrite(#[source] io::Error),
     /// The result could not be rendered as JSON.
     #[error("could not render the result as JSON: {0}")]
     Json(#[from] serde_json::Error),
 }
 
+impl CliError {
+    /// The same error, saying that `first` was written before whatever else
+    /// it names as written.
+    pub fn after_writing(self, first: WrittenItem) -> CliError {
+        match self {
+            CliError::Partial { written, source } => CliError::Partial {
+                written: written.after(first),
+                source,
+            },
+            other => CliError::Partial {
+                written: Written::new(vec![first]),
+                source: Box::new(other),
+            },
+        }
+    }
+}
+
 impl From<UseCaseError> for CliError {
+    /// A use case that failed part of the way becomes [`CliError::Partial`]
+    /// with what the error names as written: the placements made, or the
+    /// new claim of a replacement. An affair written before its placements
+    /// is added by the command that wrote it.
     fn from(error: UseCaseError) -> CliError {
-        CliError::UseCase(Box::new(error))
+        let written = match &error {
+            UseCaseError::PartlyPlaced { placed, .. } => {
+                Some(placed.iter().map(WrittenItem::placement).collect())
+            }
+            UseCaseError::PartlyReplaced { new, .. } => {
+                Some(vec![WrittenItem::first_version_of_claim(*new)])
+            }
+            _ => None,
+        };
+        let plain = CliError::UseCase(Box::new(error));
+        match written {
+            Some(written) => CliError::Partial {
+                written: Written::new(written),
+                source: Box::new(plain),
+            },
+            None => plain,
+        }
     }
 }
 
@@ -188,5 +260,72 @@ impl From<InSchemaError> for CliError {
             InSchemaError::UseCase(error) => CliError::from(error),
             refused @ InSchemaError::Refused { .. } => CliError::Schema(refused.to_string()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use hogback_core::domain::{AffairId, ClaimId};
+
+    use super::*;
+    use crate::view::View;
+
+    fn store_failed() -> StoreError {
+        StoreError::Unavailable {
+            detail: "the disk is full".to_owned(),
+        }
+    }
+
+    /// The `written` array a partial failure prints, and its message.
+    fn printed(error: CliError) -> (serde_json::Value, String) {
+        let message = error.to_string();
+        let CliError::Partial { written, .. } = error else {
+            panic!("not partial: {message}");
+        };
+        let json = View::Written(written).json().unwrap();
+        (serde_json::from_str(&json).unwrap(), message)
+    }
+
+    #[test]
+    fn a_replacement_that_failed_half_way_prints_the_new_claim() {
+        let (old, new) = (ClaimId::from_u128(1), ClaimId::from_u128(2));
+        let error = CliError::from(InSchemaError::UseCase(UseCaseError::PartlyReplaced {
+            old,
+            new,
+            cause: store_failed(),
+        }));
+        let (value, message) = printed(error);
+        assert_eq!(value["written"].as_array().unwrap().len(), 1);
+        assert_eq!(value["written"][0]["kind"], "claim");
+        assert_eq!(value["written"][0]["id"], new.to_string());
+        assert_eq!(value["written"][0]["version"], 1);
+        assert!(message.contains(&old.to_string()), "{message}");
+        assert!(message.contains("the disk is full"), "{message}");
+    }
+
+    #[test]
+    fn an_affair_written_before_a_failed_placement_is_printed_first() {
+        let affair = AffairId::from_u128(7);
+        let error = CliError::from(UseCaseError::PartlyPlaced {
+            affair,
+            placed: Vec::new(),
+            unplaced: [hogback_core::domain::PeriodId::from_u128(9)]
+                .into_iter()
+                .collect(),
+            cause: store_failed(),
+        })
+        .after_writing(WrittenItem::affair_id(affair));
+        let (value, _) = printed(error);
+        assert_eq!(value["written"].as_array().unwrap().len(), 1);
+        assert_eq!(value["written"][0]["kind"], "affair");
+        assert_eq!(value["written"][0]["id"], affair.to_string());
+    }
+
+    #[test]
+    fn a_failure_that_wrote_nothing_is_not_partial() {
+        let error = CliError::from(UseCaseError::Store(store_failed()));
+        assert!(matches!(error, CliError::UseCase(_)));
+        let made = CliError::NoSchema.after_writing(WrittenItem::affair_id(AffairId::from_u128(1)));
+        assert!(matches!(made, CliError::Partial { .. }));
     }
 }

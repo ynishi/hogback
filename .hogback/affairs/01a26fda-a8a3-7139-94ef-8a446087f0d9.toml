@@ -1,0 +1,28 @@
+id = "01a26fda-a8a3-7139-94ef-8a446087f0d9"
+at = "2026-12-13T14:42:10.723Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e21-7258-a632-e2436098e9db",
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+]
+body = "Five faults that a review of the first version had found were fixed. An affair listing no longer takes a tag or a classification and ignores it: it takes a subject, a period and a word, and anything else is a usage error. A command that wrote part of what it was asked prints that part before the error. The crate doc says which environment variables the dependencies read. A write after the ledger directory was removed is refused and makes nothing. And a version that cannot be read and is in the way of a change is named, with its file, in place of the advice to read again."
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/28"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/29"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/30"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/31"
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/32"

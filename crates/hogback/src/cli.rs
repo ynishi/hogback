@@ -105,8 +105,26 @@ pub fn parse_pair(text: &str) -> Result<Pair, String> {
     }
 }
 
-/// What narrows a listing of affairs or claims; the conditions given are
-/// combined with AND.
+/// What narrows a listing of affairs; the conditions given are combined with
+/// AND. A tag and a classification belong to claims, so an affair listing
+/// does not take them: giving one is a usage error, not a condition that is
+/// taken and ignored.
+#[derive(Debug, Args)]
+pub struct AffairFilterArgs {
+    /// Only the affairs this subject was present at (a name, an id or an id
+    /// prefix).
+    #[arg(long, value_name = "SUBJECT")]
+    pub subject: Option<String>,
+    /// Only the affairs this period holds.
+    #[arg(long, value_name = "PERIOD")]
+    pub period: Option<String>,
+    /// Only the affairs that carry this word.
+    #[arg(long, value_name = "KIND=TEXT", value_parser = parse_pair)]
+    pub word: Option<Pair>,
+}
+
+/// What narrows a listing of claims; the conditions given are combined with
+/// AND.
 #[derive(Debug, Args)]
 pub struct FilterArgs {
     /// Only what concerns this subject (a name, an id or an id prefix).
@@ -308,7 +326,7 @@ pub enum AffairCommand {
     /// List the affairs in reading order, one per line.
     List {
         #[command(flatten)]
-        filter: FilterArgs,
+        filter: AffairFilterArgs,
     },
     /// Show an affair, its periods, who was present and what stands on it.
     Show {
@@ -318,7 +336,7 @@ pub enum AffairCommand {
     /// List the affairs no claim has ever stood on.
     Loose {
         #[command(flatten)]
-        filter: FilterArgs,
+        filter: AffairFilterArgs,
     },
 }
 

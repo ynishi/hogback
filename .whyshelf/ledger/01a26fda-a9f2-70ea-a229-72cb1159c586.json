@@ -1,0 +1,140 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "06f84a1e807f9f75730297a835a52aeb6d712aa8",
+      "hash": "sha256:c507ea071f7c02cd4584de52ba8d9aaa148e50fbf5743145d647b4652848b917",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/contract_tests.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "a0236b91221c9a369d64cbe5023f1f95b7e60c02",
+      "hash": "sha256:dfddd93df5ac2953f217a298d2e0d9a77f2c1d6931e4ab0438ca2e32165d96b8",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/bootstrap.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "146e28611f2f0e9c5ae15dad3ed0de05d885398b",
+      "hash": "sha256:3149a6b391edf53568e08e271af4e4694c8ad5ef3a8edb394812d9ada22b0a2e",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/dto.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "48bf45f95dac3a4dbcbe82c691b2ed94c26f58e6",
+      "hash": "sha256:1b1e58e3bb90f2c79814d1cae5c88c9dd49076cfce1a2c1332d5647ba7ab4d56",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/file_tests.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "c88016ac2458479452029409c5b087113916138d",
+      "hash": "sha256:0ee9b8f45485bdfbeb597039d69780211e4faa8976883deec1beeb936d5b37f2",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/layout.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "6e7f5145b8684d541b418a627afcfd7d90ad6bac",
+      "hash": "sha256:1e35dff5d41aba0a2a8be6a936c69269083c94a97e96d4ec42278baa5a8780d7",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/mapper.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "6d925a66688aa64f28e34d3e915cf86b5b60c15c",
+      "hash": "sha256:8f930d3a5d00ea9cb4732bbc0d5dc0ef5075d35019a566f2d85c76a86e54b331",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/mod.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "a4e7711a70b5e8aca0f756f9bcab44e660aefb78",
+      "hash": "sha256:e693721e3c09fcf7a60e37ea852da5eeb2d74a07686f8d534dfc369e56a643ba",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/read.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "5665d7f9fc4b1da941a37bea48fe6fb5fa32e870",
+      "hash": "sha256:428fb5b04e283263833197abdf7f27d808d6e358455a39327a669649daddd7ec",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/store.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "5a697a18bb4e7c9b2f0c0aedd98ab23053f4bf1a",
+      "hash": "sha256:066fe1b296b7e301dbe23089fdc6262064d2051fe1a601f9c652f3d2be88570c",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/write.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "612a1604c84f6a32786b52e157b968e9c7597f38",
+      "hash": "sha256:a718a7eec2a6188818d63993c059f1c90ab9df79bafe0e738916dbf9dded52b9",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/system.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "f417c41cd23d3f0b1df39cb453eef85f8bb32bf9",
+      "hash": "sha256:769277ebbc1ced06910419dfa8824a0292254598b06e451f2a8750fafd74cf8b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/test_fixtures.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "1da03166b937512cf63bc6a40991b89a96d9db9a",
+      "hash": "sha256:3b277ee960df2bdd0a2f73c343358610672a6c78cc85b4da586ef9f4b3caca1b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/time_text.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797172930809,
+  "expires": null,
+  "frame": [
+    {
+      "address": "d3045eb4d4823c3be83d970d5fb094234cc0bb62",
+      "hash": "sha256:b19913e8608cf6d1dc5318d1864f778ae60dcd04a51293760f5d38e2af22225a",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "7"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba0847b7e1b0"
+    }
+  ],
+  "id": "01a26fda-a9f2-70ea-a229-72cb1159c586",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Five faults of the first version are fixed (issues #28 to #32); the document was read against the issues and the code",
+  "revision": "9990b91b3b6b1d61c2cca2c8cc7e95b23a60d646",
+  "seen": "sha256:c43d941b3782399df2b1bcf739acdd4da56ccdac4ea6404e5e7cd171a4dfbfca",
+  "seen_address": "16d93c0074c52cbf43afaaba43693c6e98dbe739",
+  "subject": "01a26e38-1c76-74b6-b478-ba099ee96d5a",
+  "v": 1,
+  "verb": "approve"
+}

@@ -30,7 +30,7 @@ use hogback_core::app::{Book, Filter, check_ledger, read_book};
 use hogback_core::domain::Version;
 use hogback_core::infra::FileLedger;
 
-use crate::cli::{Cli, Command, Expect, FilterArgs, SchemaCommand};
+use crate::cli::{AffairFilterArgs, Cli, Command, Expect, FilterArgs, SchemaCommand};
 use crate::error::CliError;
 use crate::input;
 use crate::resolve;
@@ -109,7 +109,29 @@ fn expected(expect: &Expect, latest: Option<Version>) -> Result<Version, CliErro
     }
 }
 
-/// The filter of a listing, its names resolved against `book`.
+/// The filter of a listing of affairs, its names resolved against `book`.
+fn affair_filter(book: &Book, args: &AffairFilterArgs) -> Result<Filter, CliError> {
+    Ok(Filter {
+        subject: args
+            .subject
+            .as_deref()
+            .map(|text| resolve::subject(book, text))
+            .transpose()?,
+        period: args
+            .period
+            .as_deref()
+            .map(|text| resolve::period(book, text))
+            .transpose()?,
+        word: args
+            .word
+            .as_ref()
+            .map(|pair| input::word(&pair.key, &pair.value))
+            .transpose()?,
+        ..Filter::default()
+    })
+}
+
+/// The filter of a listing of claims, its names resolved against `book`.
 fn filter(book: &Book, args: &FilterArgs) -> Result<Filter, CliError> {
     Ok(Filter {
         subject: args
@@ -128,5 +150,6 @@ fn filter(book: &Book, args: &FilterArgs) -> Result<Filter, CliError> {
             .map(input::classification)
             .transpose()?,
         tag: args.tag.as_deref().map(input::label).transpose()?,
+        word: None,
     })
 }

@@ -411,6 +411,9 @@ fn a_malformed_command_line_exits_2_and_writes_nothing() {
         &["claim", "list", "--state", "bogus"][..],
         &["period", "new", "P", "--word", "no-equals-sign"][..],
         &["affair", "place", "0190f2a4"][..],
+        &["affair", "list", "--tag", "release"][..],
+        &["affair", "list", "--classification", "kind=state"][..],
+        &["affair", "loose", "--tag", "release"][..],
     ] {
         let ran = hogback(d, args);
         assert_eq!(ran.code, 2, "{args:?} exited {}: {}", ran.code, ran.err);
@@ -765,6 +768,52 @@ fn affair_in(d: &Path, period: &str, on: &str) {
         d,
         &["affair", "write", "--file", "dated.toml", "--in", period],
     );
+}
+
+#[test]
+fn affairs_are_narrowed_by_what_they_carry() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    ok(d, &["init"]);
+    ok(d, &["subject", "add", "Ada"]);
+    ok(d, &["subject", "add", "Bob"]);
+    ok(d, &["period", "new", "Week 50", "--open"]);
+    write_input(
+        d,
+        "north.toml",
+        "body = \"Met in the north office.\"\nabout = [\"Ada\"]\n\n\
+         [[words]]\nkind = \"place\"\ntext = \"the north office\"\n",
+    );
+    write_input(
+        d,
+        "south.toml",
+        "body = \"Met in the south office.\"\nabout = [\"Bob\"]\n",
+    );
+    ok(
+        d,
+        &["affair", "write", "--file", "north.toml", "--in", "Week 50"],
+    );
+    ok(d, &["affair", "write", "--file", "south.toml"]);
+
+    let all = ok(d, &["affair", "list"]);
+    assert!(all.contains("north office") && all.contains("south office"));
+    let by_word = ok(d, &["affair", "list", "--word", "place=the north office"]);
+    assert!(
+        by_word.contains("north office") && !by_word.contains("south office"),
+        "{by_word}"
+    );
+    let by_subject = ok(d, &["affair", "loose", "--subject", "Bob"]);
+    assert!(
+        by_subject.contains("south office") && !by_subject.contains("north office"),
+        "{by_subject}"
+    );
+    let by_period = ok(d, &["affair", "list", "--period", "Week 50"]);
+    assert!(
+        by_period.contains("north office") && !by_period.contains("south office"),
+        "{by_period}"
+    );
+    let none = ok(d, &["affair", "list", "--word", "place=nowhere"]);
+    assert!(!none.contains("office"), "{none}");
 }
 
 #[test]

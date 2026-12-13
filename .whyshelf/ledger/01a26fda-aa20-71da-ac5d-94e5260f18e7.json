@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "ab67a0ca1776c9c9367f5b9370cbd700363f5ac1",
+      "hash": "sha256:35b06fb2abc6d1e75dd5d8137ece5e576edd72eea04401f986dd2b18745e9af7",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "dddc4618da692c5c43c0bfa836bd5b3d6bec39c7",
+      "hash": "sha256:aa33017eefdefb93d9959d7286d94b0bf5d82aa8828e35a0db0a6d5b417dd2cb",
+      "link": "tests",
+      "name": "crates/hogback/tests/cli.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797172930809,
+  "expires": null,
+  "frame": [
+    {
+      "address": "da1826488b30d476dd54d91e44d7c5d9a5d5754d",
+      "hash": "sha256:19a8edc4fd615bdc316a393a6da46978c2027a1136ae1a53dfb2c1a7d17c955e",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26fda-aa20-71da-ac5d-94e5260f18e7",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Five faults of the first version are fixed (issues #28 to #32); the document was read against the issues and the code",
+  "revision": "9990b91b3b6b1d61c2cca2c8cc7e95b23a60d646",
+  "seen": "sha256:6e02b0df851affa19fa40cb97fa6551fd2b9516cc10706549a4817d7e709d451",
+  "seen_address": "7d6646d906fb296b3eb56cc4a0a3c541b5e63539",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

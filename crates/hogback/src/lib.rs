@@ -206,9 +206,13 @@
 //! | `read` | every period in the order its affairs happened, the current claims, the counts | `hogback read` |
 //! | `check` | every inconsistency and every unreadable item | `hogback check` |
 //!
-//! The filters of the listings are `--subject <subject>`, `--period
-//! <period>`, `--classification <name>=<value>` and `--tag <label>`; those
-//! given are combined with AND, as `hogback_core::app::read` says.
+//! The filters of the claim listings are `--subject <subject>`, `--period
+//! <period>`, `--classification <name>=<value>` and `--tag <label>`. The
+//! filters of the affair listings are `--subject <subject>`, `--period
+//! <period>` and `--word <kind>=<text>`: an affair carries no tag and no
+//! classification, and giving one to an affair listing is a usage error
+//! (exit 2). Those given are combined with AND, as `hogback_core::app::read`
+//! says.
 //!
 //! Every change of a subject, a period or a claim takes `--expect <n>`: the
 //! change is refused unless the latest version is `n`. Without it, the
@@ -289,8 +293,13 @@
 //!
 //! The trust boundary is the ledger directory and the input files: both are
 //! read as data, and nothing in them is executed or followed. The command
-//! reads no environment variable, opens no network connection and never
-//! calls git; the ledger directory is the one `--ledger` names. A ledger is
+//! opens no network connection and never calls git; the ledger directory is
+//! the one `--ledger` names. It reads no environment variable of its own.
+//! Two of its dependencies read some, and none of them changes what is read
+//! or written: the argument parser reads `NO_COLOR`, `CLICOLOR`,
+//! `CLICOLOR_FORCE` and `TERM` to decide whether help and usage errors are
+//! coloured, and the library that prints the chain of an error reads
+//! `RUST_BACKTRACE` and `RUST_LIB_BACKTRACE`. A ledger is
 //! plain text, and anyone with write access to its directory can change it;
 //! a record changed after it was written is not detected by this tool, and
 //! the history of git is where such a change shows. `hogback check` finds

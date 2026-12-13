@@ -16,6 +16,7 @@
 //! ```text
 //!  argv ──clap──> cli::Cli ──run::run──> view::View ──text() / json()──> stdout
 //!   │ malformed: exit 2              │ refused or failed: CliError ──> stderr, exit 1
+//!   │                                │   part written: that part ──> stdout first
 //!   │                                └ check, not sound: exit 3
 //!   └ input files ──input──> domain values; names and id prefixes ──resolve──> ids
 //! ```
@@ -35,6 +36,7 @@ use clap::Parser;
 use crate::cli::Cli;
 use crate::error::CliError;
 use crate::run::Outcome;
+use crate::view::View;
 
 /// The exit code of a command that was refused or failed.
 const REFUSED: u8 = 1;
@@ -48,6 +50,19 @@ fn main() -> ExitCode {
     match done {
         Ok(true) => ExitCode::SUCCESS,
         Ok(false) => ExitCode::from(NOT_SOUND),
+        Err(CliError::Partial { written, source }) => {
+            // What was written goes to stdout in the usual form, so that a
+            // script gets the ids; then the error says what is missing.
+            let partial = Outcome {
+                view: View::Written(written),
+                sound: true,
+            };
+            if let Err(unprinted) = print(&partial, cli.json) {
+                report(unprinted);
+            }
+            report(*source);
+            ExitCode::from(REFUSED)
+        }
         Err(error) => {
             report(error);
             ExitCode::from(REFUSED)
@@ -66,7 +81,13 @@ fn print(outcome: &Outcome, json: bool) -> Result<(), CliError> {
     stdout
         .write_all(text.as_bytes())
         .and_then(|()| stdout.flush())
-        .map_err(CliError::Output)
+        .map_err(|error| {
+            if outcome.view.is_written() {
+                CliError::OutputAfterWrite(error)
+            } else {
+                CliError::Output(error)
+            }
+        })
 }
 
 /// Writes the error and the causes its message does not already hold to

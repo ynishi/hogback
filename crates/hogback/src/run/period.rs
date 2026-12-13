@@ -83,11 +83,13 @@ fn make(at: &Session, new: NewPeriod, open: bool) -> Result<View, CliError> {
             expected: made.version(),
             change: PeriodChange::Open,
         };
-        let opened =
-            change_period(&at.ledger, opening).map_err(|source| CliError::MadeNotOpened {
+        let opened = change_period(&at.ledger, opening).map_err(|source| {
+            CliError::MadeNotOpened {
                 period: made.id(),
                 source: Box::new(source),
-            })?;
+            }
+            .after_writing(WrittenItem::period(&made))
+        })?;
         written.push(WrittenItem::period(&opened));
     }
     Ok(View::Written(Written::new(written)))

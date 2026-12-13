@@ -35,3 +35,9 @@ The clap types in `cli.rs` are the only description of these; help and the check
 **Exit codes.** 0: done. 1: refused or failed. 2: a malformed command line. 3: from `check` and `schema check`, the ledger was read and is not sound, or holds something its schema does not allow.
 
 `period new --open` is two calls of use cases, because making and opening are two versions of the period; when the second fails, the error names the period that was made.
+
+**A command that wrote part of what it was asked.** The store can fail between two writes of one command: `affair write` and `affair place` (the affair or some placements written), `claim replace` (the new claim written, the old one not retired) and `period new --open` (the period made, not opened). The command then prints what was written on stdout, in the usual form, text or JSON, and after it the error on stderr, which says what is missing and how to finish; it exits 1. A script gets the ids as it does after a success. These, and a result that could not be printed after everything was written (the message says the write was done and not to repeat the command), are the only cases in which exit 1 follows a write.
+
+**Filters.** A listing takes only the conditions that narrow it. Claim listings take `--subject`, `--period`, `--classification` and `--tag`; affair listings take `--subject`, `--period` and `--word <kind>=<text>`. An affair carries no tag and no classification, so giving one to an affair listing is a usage error (exit 2), not a condition that is taken and ignored.
+
+**What is read from the environment.** The command reads no environment variable of its own. The argument parser reads `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE` and `TERM` to decide whether help and usage errors are coloured, and the library that prints the chain of an error reads `RUST_BACKTRACE` and `RUST_LIB_BACKTRACE`; none of them changes what is read or written. The crate doc says exactly this.

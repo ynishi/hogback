@@ -37,6 +37,11 @@
 //! - `classification`, `tag`: a claim that carries it ([`claims_classified`],
 //!   [`claims_tagged`]). Affairs carry neither, so these two leave the affair
 //!   listings as they are.
+//! - `word`: an affair that carries the word. Claims carry none, so it leaves
+//!   the claim listings as they are.
+//!
+//! A caller that offers these to a user offers each listing only the fields
+//! that narrow it, so that a condition is never taken and ignored.
 //!
 //! # Invariants
 //!
@@ -56,11 +61,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::domain::{
     Affair, AffairId, Chain, ChangeKind, Claim, ClaimId, Classification, History, Label, Ledger,
-    OpenPeriod, Period, PeriodId, Presence, Span, Subject, SubjectId, chain_from, claims_about,
-    claims_classified, claims_standing_on, claims_tagged, count_by_classification, current_claims,
-    held_affairs, held_affairs_with_inner, looked_back_by, never_stood_on, open_periods,
-    periods_of, present_at, referred_back_by, replaced_by_this, retired_claims, scene,
-    scene_of_grounds, span,
+    OpenPeriod, Period, PeriodId, Presence, Span, Subject, SubjectId, Word, chain_from,
+    claims_about, claims_classified, claims_standing_on, claims_tagged, count_by_classification,
+    current_claims, held_affairs, held_affairs_with_inner, looked_back_by, never_stood_on,
+    open_periods, periods_of, present_at, referred_back_by, replaced_by_this, retired_claims,
+    scene, scene_of_grounds, span,
 };
 
 use super::ports::{ReadBook, Reading, StoreError, Unreadable};
@@ -77,6 +82,8 @@ pub struct Filter {
     pub classification: Option<Classification>,
     /// Only claims with this tag.
     pub tag: Option<Label>,
+    /// Only affairs that carry this word.
+    pub word: Option<Word>,
 }
 
 impl Filter {
@@ -91,6 +98,11 @@ impl Filter {
             .filter(|affair| {
                 self.subject
                     .is_none_or(|subject| present_at(ledger, affair.id()).contains_key(&subject))
+            })
+            .filter(|affair| {
+                self.word
+                    .as_ref()
+                    .is_none_or(|word| affair.words().contains(word))
             })
             .collect()
     }

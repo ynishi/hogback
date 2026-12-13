@@ -1,0 +1,34 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797172930809,
+  "expires": null,
+  "frame": [
+    {
+      "address": "0bf459e03595f0398a3b826e880c7102b05ee292",
+      "hash": "sha256:cab4b2a5cfd72ab4a46f53c7a9cb2f1991de4113d727a2c479fe298c145de70f",
+      "key": {
+        "book": "requirement",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "REQ",
+          "tail": {
+            "kind": "number",
+            "value": "7"
+          }
+        }
+      },
+      "link": "serves",
+      "target": "01a26e38-1c76-74b6-b478-ba0741c26520"
+    }
+  ],
+  "id": "01a26fda-a9e6-77ec-a564-e22b15b6d1c9",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Five faults of the first version are fixed (issues #28 to #32); the document was read against the issues and the code",
+  "revision": "9990b91b3b6b1d61c2cca2c8cc7e95b23a60d646",
+  "seen": "sha256:b19913e8608cf6d1dc5318d1864f778ae60dcd04a51293760f5d38e2af22225a",
+  "seen_address": "d3045eb4d4823c3be83d970d5fb094234cc0bb62",
+  "subject": "01a26e38-1c76-74b6-b478-ba0847b7e1b0",
+  "v": 1,
+  "verb": "approve"
+}
