@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "18aecdf1bb68e271eb7bb797d1586b09482d9b7f",
+      "hash": "sha256:2f248faf0caed60d037709142f33ac57f8352ad6e692921b46a1f593cd1abb70",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/affair.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "6a6ff259b5b3247b8cc27b38c582ed88f07648b9",
+      "hash": "sha256:574f5ef53b4192f233e92b7c2fe2c52350d3766e50cd9ebda4df6912a7dc0655",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/placement.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [
+    {
+      "address": "381bd92a77c5f33d3bf34cf431d0bce2e8f2ae83",
+      "hash": "sha256:9240b357870d77f73f0f0585659e50d39fe4f6d7a222d5ed8c87ae06e614c6b5",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "2"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-b9f4e900fbf6"
+    }
+  ],
+  "id": "01a26e38-7931-7387-add4-5c751895f5df",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:af2801bfe030393ef7862d9eb2f306b63da591cd1c668225bb67d38c6c0064fb",
+  "seen_address": "087b8825535931a694e761d5f7565d4a212f90fb",
+  "subject": "01a26e38-1c76-74b6-b478-b9f507be44e7",
+  "v": 1,
+  "verb": "approve"
+}

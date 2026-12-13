@@ -1,0 +1,44 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "8b7eb60a0aa23fbd7db27c088c6af8412ad4689c",
+      "hash": "sha256:edcf98aef9d4984e7b447e53337b89f9eec92c37c200d94edebe1bbfec483be2",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [
+    {
+      "address": "e78ddec93d5d6eacbeae61e8d8f6aee42dff85e0",
+      "hash": "sha256:0589a1c6d54ce4cd6273d7959ee54c95827f14e2847557b49cf71f162b55aff8",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26e38-79c8-77c7-9cd2-9a00cc298b54",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:2c07ee4ed9cb714cce2c04090994cebaabc5f92d27740ac1c936df9b60a33a40",
+  "seen_address": "796de87cc3c29154d3b75f81ab3d621fd023bc8c",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

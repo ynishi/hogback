@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [],
+  "id": "01a26e38-795e-760d-aa2d-a4cbebfd4f5c",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:2fbeb842323ac9848a166e3f06469836374a9a0c0ea4b60fdb464bfe5231f5a8",
+  "seen_address": "88e085b5c1c1c6570711829727f5bf5c513c81ed",
+  "subject": "01a26e38-1c76-74b6-b478-b9ffd3c6d967",
+  "v": 1,
+  "verb": "approve"
+}

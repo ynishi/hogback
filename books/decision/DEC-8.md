@@ -1,0 +1,35 @@
+---
+id: "01a26e38-1c76-74b6-b478-ba0cac38a01f"
+key: "DEC-8"
+rejected: ["A table of commands beside the parser: it would drift from it", "Bodies passed on the command line: the shell cuts and mangles long text", "Separate code for the text and the JSON output: the two would come to say different things", "One non-zero exit code: a script could not tell a refusal from an unsound ledger", "Remembering the period the writer is in: the periods are named on each call, and `read` lists the open ones"]
+serves: ["REQ-8"]
+title: "The `hogback` command: clap types as the one description, TOML files for structured input, one view per result rendered as text or JSON, and four exit codes"
+---
+The command is the binary of the `hogback` package, behind the default `cli` feature, so a library user who turns the default features off does not build it.
+
+**Global options.** `--ledger <DIR>` names the ledger directory (default `.hogback`, relative to the working directory). `--json` prints one JSON document instead of text.
+
+**Commands.**
+
+- `init`
+- `subject add | rename | alias | unalias | mark | list | show`
+- `period new [--within] [--subject] [--word] [--open] | open | close | rename | within | take-out | subjects | words | list [--open] | show`
+- `affair write --file [--in] | place --in | list | show | loose`
+- `claim write --file | reword --file | tag | retire --reason [--into] | reinstate | replace --reason --file | list [--state current|retired|all] | show`
+- `read`: the open periods with their wider periods, the current claims, and counts
+- `check`: every inconsistency and every unreadable item
+- `brief` and `schema show | set | project | check` (DEC-9, DEC-10)
+
+The clap types in `cli.rs` are the only description of these; help and the checks of the shape of an argument come from them.
+
+**Input.** The parts of an affair (`body`, `about`, `on`, `refs`, `periods`, `words`, `sources`) and of a claim (`body`, `about`, `title`, `classifications`, `tags`, `grounds`, `pointers`) are read from a TOML file given with `--file`; unknown keys are refused. Short values (a name, a reason, a tag, an id) are arguments. Text is turned into domain values by the domain's constructors, and a refusal carries the domain's message.
+
+**Naming things.** A subject or a period is named by its id, a prefix of its id of at least 8 hexadecimal digits, or its name; a claim or an affair by its id or such a prefix. A name or a prefix that answers to nothing, or to more than one item, is refused.
+
+**Versions.** A change of an existing subject, period or claim passes the latest version read as the version it was decided on; `--expect <N>` pins the version the caller saw.
+
+**Output.** Each result is one view struct, rendered as plain lines or serialized as JSON, so the two cannot differ in content. A writing command prints the kind, id and version of each thing written.
+
+**Exit codes.** 0: done. 1: refused or failed. 2: a malformed command line. 3: from `check` and `schema check`, the ledger was read and is not sound, or holds something its schema does not allow.
+
+`period new --open` is two calls of use cases, because making and opening are two versions of the period; when the second fails, the error names the period that was made.

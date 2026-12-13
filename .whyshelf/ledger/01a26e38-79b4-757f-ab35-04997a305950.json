@@ -1,0 +1,76 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "9ade23b0032a8ab5f673c4d1dfe474ae1c446410",
+      "hash": "sha256:c8966c6d326dc37f2e6e428d99400b07df9deb1859163ceecc1fb72d328d17b6",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "f1c65a1c93f14b6868b042c9e43a6dc338c0337a",
+      "hash": "sha256:edb5e9679fa013c44255b09e91660941d1e315249a4353e7b051775395af5d0b",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "9c91fa8d6d2eda4ba0e8229245ead0e03b8c324d",
+      "hash": "sha256:8f57d0b99b527b7d508fa21239dd734b7a31413fe4c7ad7bdc76e5665a0b6541",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/schema_file.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "363aa4a6f7c9ddaa7731ea4ab9b9228d13371c26",
+      "hash": "sha256:84fe148c0340df94af6158668d7335fed4a8da8f05db9afdd1c9bc4078b88e9c",
+      "link": "tests",
+      "name": "crates/hogback/src/run/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "ac4435bc06131d046b3656c336942abbdaaa45c9",
+      "hash": "sha256:9a795594c9a35538f884fe6c09bc8b2812750f8a4ed6d961ba707b8cc6788f3c",
+      "link": "tests",
+      "name": "crates/hogback/src/view/extra.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [
+    {
+      "address": "71bfb4707a5aab930b10a695aa764c1928b7a5cb",
+      "hash": "sha256:938eece15a5bd1ac23bcbd2659f70cf61c19cb7b9bd27194b3dd3290f6d54b8b",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "9"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba10519177f5"
+    }
+  ],
+  "id": "01a26e38-79b4-757f-ab35-04997a305950",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:8c6de6fd62293195af74fa57e2d2e710b01a52945658fefae5390cd8cc1c7214",
+  "seen_address": "893981a9bfbffbae924ce2a4075261b4b6052b47",
+  "subject": "01a26e38-1c76-74b6-b478-ba11ec43084a",
+  "v": 1,
+  "verb": "approve"
+}

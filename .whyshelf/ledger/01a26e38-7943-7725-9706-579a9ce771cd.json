@@ -1,0 +1,60 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "e55b5c31b60ba761d8ab8beb5d94e2ac47131620",
+      "hash": "sha256:78dfff40ed4c7e92d4be86ff2c6edac8e9a09d444104b181cc5bf8882d9fb4f8",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/claim.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "2d94cd480a59906fc82af7f3829dbb7a8db34904",
+      "hash": "sha256:7e20a7458944c90a624ba52aaced725e8dbda697ba8a6374fa5cf707b8e64f13",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/period.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "dd4fb91fc26162d43724cc8ae546a3ee7c37d87c",
+      "hash": "sha256:215589f832ab72ba9913176276be37a1e0943639e7cddb13691340216e3a1efc",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/subject.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [
+    {
+      "address": "e4c5275e04216df5a985e514d56775b8f4ca130b",
+      "hash": "sha256:d54197697e5cb0b6afb8d4cf192ffa7971d4f074a811944b5b991c189b68b865",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "3"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-b9f851c9d646"
+    }
+  ],
+  "id": "01a26e38-7943-7725-9706-579a9ce771cd",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:c317c23208d7fb63d4f00f770d4022a35b7d7b63b2b39416fce0e9e3aa8ca6b4",
+  "seen_address": "03d4f358b3df9e679578a312b36cc1b423688ca5",
+  "subject": "01a26e38-1c76-74b6-b478-b9f95aac5302",
+  "v": 1,
+  "verb": "approve"
+}

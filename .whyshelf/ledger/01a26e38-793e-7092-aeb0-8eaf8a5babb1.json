@@ -1,0 +1,34 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797145524443,
+  "expires": null,
+  "frame": [
+    {
+      "address": "e76abd8ae1488bf6644052930e5d91a6b6bbff56",
+      "hash": "sha256:1b0a6fb35d2cb143265707f878d78f739db03e4568cf327f29296e3919681349",
+      "key": {
+        "book": "requirement",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "REQ",
+          "tail": {
+            "kind": "number",
+            "value": "3"
+          }
+        }
+      },
+      "link": "serves",
+      "target": "01a26e38-1c76-74b6-b478-b9f744bc19a1"
+    }
+  ],
+  "id": "01a26e38-793e-7092-aeb0-8eaf8a5babb1",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "Approved on the maintainer's instruction, by the agent in charge of the change: read against the code of main at 6bf891a, the documents state the ledger as it is implemented; fmt, clippy with warnings denied, 226 tests and rustdoc with warnings denied pass on that tree.",
+  "revision": "6bf891a74b165b046c51f38d599c96a2eb19c108",
+  "seen": "sha256:d54197697e5cb0b6afb8d4cf192ffa7971d4f074a811944b5b991c189b68b865",
+  "seen_address": "e4c5275e04216df5a985e514d56775b8f4ca130b",
+  "subject": "01a26e38-1c76-74b6-b478-b9f851c9d646",
+  "v": 1,
+  "verb": "approve"
+}
