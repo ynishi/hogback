@@ -1,0 +1,76 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "9ade23b0032a8ab5f673c4d1dfe474ae1c446410",
+      "hash": "sha256:c8966c6d326dc37f2e6e428d99400b07df9deb1859163ceecc1fb72d328d17b6",
+      "link": "tests",
+      "name": "crates/hogback-core/src/app/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "7b29b694bedcc73d89fe4cbcd5d53c7a039fc415",
+      "hash": "sha256:66ab878f1e37c2fa34489d294d3523b35b1e2c1dba3d0f10cb932f04865de05f",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "9c91fa8d6d2eda4ba0e8229245ead0e03b8c324d",
+      "hash": "sha256:8f57d0b99b527b7d508fa21239dd734b7a31413fe4c7ad7bdc76e5665a0b6541",
+      "link": "tests",
+      "name": "crates/hogback-core/src/infra/files/schema_file.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "363aa4a6f7c9ddaa7731ea4ab9b9228d13371c26",
+      "hash": "sha256:84fe148c0340df94af6158668d7335fed4a8da8f05db9afdd1c9bc4078b88e9c",
+      "link": "tests",
+      "name": "crates/hogback/src/run/schema.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "15a840c19de12b0482bf26c35afadc97811b32c4",
+      "hash": "sha256:cb729d6c3cd8671e090b283b8a09f6a9d3ed27f518f990d28f22fb11da7e938b",
+      "link": "tests",
+      "name": "crates/hogback/src/view/extra.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797159294815,
+  "expires": null,
+  "frame": [
+    {
+      "address": "5312025005a343109e7184b139ddae10f2ea251e",
+      "hash": "sha256:84654bcaf4fb71ee971299906d579d921fc1c5d5746ff4710e92fcbc497727a2",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "9"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba10519177f5"
+    }
+  ],
+  "id": "01a26f0a-97a1-7488-a864-e800e6e72c3a",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "V-9 says which test runs the view of the brief (issue #34); read against the tests",
+  "revision": "2190db3e28bd4c74007edf46efd5ce44db92c7fc",
+  "seen": "sha256:c8ae3b173f787536fa67eb4c9e46647d54c67e2da53a0e58c257d41ae8433ea5",
+  "seen_address": "dbb25a04c0eeb56dabb734f71e4ae4d67a93d1b5",
+  "subject": "01a26e38-1c76-74b6-b478-ba11ec43084a",
+  "v": 1,
+  "verb": "approve"
+}
