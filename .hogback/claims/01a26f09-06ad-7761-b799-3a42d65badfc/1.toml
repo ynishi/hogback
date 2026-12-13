@@ -1,0 +1,20 @@
+id = "01a26f09-06ad-7761-b799-3a42d65badfc"
+version = 1
+at = "2026-12-13T10:53:12.237Z"
+state = "current"
+title = "The brief names under a claim what it replaced and why"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+classifications = [
+    "area=command",
+    "area=schema",
+    "kind=decision",
+]
+grounds = ["01a26f09-0672-70bf-b9df-625f2aca6043"]
+body = "Under a claim of the brief there is one line for each claim retired into it, with the reason. Nothing more is stored: the retired claim holds the link. What was replaced is not counted against the limits, and a claim retired into nothing is still not in the brief."
+
+[[pointers]]
+kind = "document"
+target = "books/decision/DEC-10.md"

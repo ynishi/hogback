@@ -8,7 +8,8 @@
 //! ```text
 //!  Ledger ──current_claims──┐
 //!  Schema ──sections────────┼──> Brief
-//!                           │      ├─ BriefPart*  title, claims shown, left_out
+//!                           │      ├─ BriefPart*  title, lines shown, left_out
+//!  Ledger ──replaced_by_this┤      │    └─ BriefLine*  a claim, what it replaced
 //!  Ledger ──open_periods────┘      ├─ open periods, each with its wider periods
 //!                                  └─ elsewhere: current claims no section selects
 //! ```
@@ -16,8 +17,12 @@
 //! # Invariants
 //!
 //! - Nothing is stored: the brief is derived from the ledger and the schema.
-//! - Only current claims are shown. A retired claim is reached through the
-//!   claim that replaced it.
+//! - Only current claims have a line. A retired claim is named under the
+//!   claim it was retired into, so that the first read shows that the
+//!   writer's mind changed there; a claim retired into nothing is not in the
+//!   brief.
+//! - What a claim replaced is not counted against a limit: the limits count
+//!   what holds now.
 //! - The claims shown over all sections number at most the schema's limit.
 //!   Sections are filled in the schema's order, so an earlier section is
 //!   never cut for a later one.
@@ -27,16 +32,38 @@
 //!
 //! This module has no errors: every ledger and every schema have a brief.
 
-use super::derive_claim::current_claims;
+use super::derive_claim::{current_claims, replaced_by_this};
 use super::derive_period::{OpenPeriod, open_periods};
 use super::schema::{BriefSection, Order, Schema};
 use super::{Claim, Label, Ledger, Title};
+
+/// One claim of a brief, with what it replaced.
+#[derive(Debug, Clone)]
+pub struct BriefLine<'a> {
+    claim: &'a Claim,
+    replaced: Vec<&'a Claim>,
+}
+
+impl<'a> BriefLine<'a> {
+    /// The claim, which holds now.
+    #[must_use]
+    pub const fn claim(&self) -> &'a Claim {
+        self.claim
+    }
+
+    /// The claims retired into it, by id: each holds the reason it was
+    /// retired. Empty when the claim replaced nothing.
+    #[must_use]
+    pub fn replaced(&self) -> &[&'a Claim] {
+        &self.replaced
+    }
+}
 
 /// One section of a brief, filled.
 #[derive(Debug, Clone)]
 pub struct BriefPart<'a> {
     title: &'a Title,
-    claims: Vec<&'a Claim>,
+    lines: Vec<BriefLine<'a>>,
     left_out: usize,
 }
 
@@ -47,10 +74,10 @@ impl<'a> BriefPart<'a> {
         self.title
     }
 
-    /// The claims shown, in the section's order.
+    /// The claims shown, in the section's order, each with what it replaced.
     #[must_use]
-    pub fn claims(&self) -> &[&'a Claim] {
-        &self.claims
+    pub fn lines(&self) -> &[BriefLine<'a>] {
+        &self.lines
     }
 
     /// How many claims the section selects and does not show.
@@ -97,7 +124,7 @@ impl<'a> Brief<'a> {
     /// How many claims the brief shows over all its sections.
     #[must_use]
     pub fn shown(&self) -> usize {
-        self.parts.iter().map(|part| part.claims.len()).sum()
+        self.parts.iter().map(|part| part.lines.len()).sum()
     }
 }
 
@@ -108,8 +135,8 @@ pub fn brief<'a>(ledger: &'a Ledger, schema: &'a Schema) -> Brief<'a> {
     let mut room = schema.brief_limit();
     let mut parts = Vec::new();
     for section in schema.sections() {
-        let part = fill(section, &current, room);
-        room = room.saturating_sub(part.claims.len());
+        let part = fill(ledger, section, &current, room);
+        room = room.saturating_sub(part.lines.len());
         parts.push(part);
     }
     let elsewhere = current
@@ -125,7 +152,12 @@ pub fn brief<'a>(ledger: &'a Ledger, schema: &'a Schema) -> Brief<'a> {
 }
 
 /// The section filled from `current`, showing at most `room` claims.
-fn fill<'a>(section: &'a BriefSection, current: &[&'a Claim], room: usize) -> BriefPart<'a> {
+fn fill<'a>(
+    ledger: &'a Ledger,
+    section: &'a BriefSection,
+    current: &[&'a Claim],
+    room: usize,
+) -> BriefPart<'a> {
     let mut selected: Vec<&Claim> = current
         .iter()
         .copied()
@@ -138,9 +170,16 @@ fn fill<'a>(section: &'a BriefSection, current: &[&'a Claim], room: usize) -> Br
     let take = section.limit().unwrap_or(selected.len()).min(room);
     let left_out = selected.len().saturating_sub(take);
     selected.truncate(take);
+    let lines = selected
+        .into_iter()
+        .map(|claim| BriefLine {
+            claim,
+            replaced: replaced_by_this(ledger, claim.id()),
+        })
+        .collect();
     BriefPart {
         title: section.title(),
-        claims: selected,
+        lines,
         left_out,
     }
 }
@@ -221,9 +260,9 @@ mod tests {
     }
 
     fn ids(part: &BriefPart<'_>) -> Vec<u128> {
-        part.claims()
+        part.lines()
             .iter()
-            .map(|claim| claim.id().as_u128())
+            .map(|line| line.claim().id().as_u128())
             .collect()
     }
 
@@ -288,6 +327,38 @@ mod tests {
         let schema = schema(vec![section("Aims", "aim", None, Order::Oldest)], 10);
         let brief = brief(&ledger, &schema);
         assert_eq!(ids(&brief.parts()[0]), vec![2]);
+        assert!(brief.parts()[0].lines()[0].replaced().is_empty());
         assert_eq!(brief.elsewhere(), 0);
+    }
+
+    #[test]
+    fn a_claim_names_what_was_retired_into_it() {
+        let old = claim(1, Some("aim"));
+        let replaced = old
+            .retired(
+                Timestamp::from_millis(9_000).unwrap(),
+                Reason::new("the aim was narrowed").unwrap(),
+                Some(ClaimId::from_u128(2)),
+            )
+            .unwrap();
+        let ledger = ledger(vec![
+            old,
+            replaced,
+            claim(2, Some("aim")),
+            claim(3, Some("aim")),
+        ]);
+        let schema = schema(vec![section("Aims", "aim", Some(2), Order::Oldest)], 2);
+        let brief = brief(&ledger, &schema);
+        let lines = brief.parts()[0].lines();
+        assert_eq!(ids(&brief.parts()[0]), vec![2, 3]);
+        let named: Vec<u128> = lines[0]
+            .replaced()
+            .iter()
+            .map(|claim| claim.id().as_u128())
+            .collect();
+        assert_eq!(named, vec![1]);
+        assert!(lines[1].replaced().is_empty());
+        assert_eq!(brief.shown(), 2);
+        assert_eq!(brief.parts()[0].left_out(), 0);
     }
 }

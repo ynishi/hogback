@@ -697,6 +697,50 @@ fn the_help_of_a_command_that_takes_a_file_shows_what_the_file_holds() {
 }
 
 #[test]
+fn the_brief_names_under_a_claim_what_it_replaced_and_why() {
+    let temp = tempfile::tempdir().unwrap();
+    let d = temp.path();
+    let old = small_ledger(d);
+    ok(d, &["schema", "project"]);
+
+    let before = ok(d, &["brief"]);
+    assert!(before.contains(OLD_TITLE), "{before}");
+    assert!(!before.contains("replaced"), "{before}");
+
+    write_input(
+        d,
+        "new.toml",
+        &format!(
+            "about = [\"Ada\"]\ntitle = \"{NEW_TITLE}\"\n\
+             classifications = [\"kind=decision\"]\nbody = \"{NEW_BODY}\"\n"
+        ),
+    );
+    ok(
+        d,
+        &[
+            "claim", "replace", &old, "--reason", REASON, "--file", "new.toml",
+        ],
+    );
+
+    let after = ok(d, &["brief"]);
+    let named = format!("replaced {old}  {OLD_TITLE} (because: {REASON})");
+    assert!(after.contains(NEW_TITLE), "{after}");
+    assert!(after.contains(&named), "{after}");
+    assert_eq!(after.matches(OLD_TITLE).count(), 1, "{after}");
+
+    let value = json(d, &["brief"]);
+    let decided = value["sections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|section| section["claims"].as_array().unwrap())
+        .find(|claim| claim["title"] == NEW_TITLE)
+        .unwrap();
+    assert_eq!(decided["replaced"][0]["id"], old.as_str());
+    assert_eq!(decided["replaced"][0]["reason"], REASON);
+}
+
+#[test]
 fn a_refusal_by_the_schema_says_what_is_allowed_and_writes_nothing() {
     let temp = tempfile::tempdir().unwrap();
     let d = temp.path();

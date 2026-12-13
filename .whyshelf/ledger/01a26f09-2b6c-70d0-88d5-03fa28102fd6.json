@@ -1,0 +1,52 @@
+{
+  "actor": "Yutaka Nishimura",
+  "artifacts": [
+    {
+      "address": "469b925cc2f661a96b3ef9ae84bd57d2b97adc26",
+      "hash": "sha256:04ca3a5b97b9a6d00b951fb27666625a1c99997205fd535738bf900f0f784dd0",
+      "link": "tests",
+      "name": "crates/hogback-core/src/domain/brief.rs",
+      "space": "file",
+      "state": "present"
+    },
+    {
+      "address": "ecd2bc1a0a519ac45a3f535dacb17d45b83ccb98",
+      "hash": "sha256:8da489d7315e6ee084b2992a9d3993f0768a320ecb98899499af1c15e636cfb5",
+      "link": "tests",
+      "name": "crates/hogback/tests/cli.rs",
+      "space": "file",
+      "state": "present"
+    }
+  ],
+  "at": 1797159201501,
+  "expires": null,
+  "frame": [
+    {
+      "address": "1a401e82a80a134c0d33b3878bbc23e3fa984172",
+      "hash": "sha256:21027ebee859a8b2a9f490ac15a9394ce12966fbd834a77f9b4dc10d26d2f9d1",
+      "key": {
+        "book": "decision",
+        "form": {
+          "kind": "prefixed",
+          "prefix": "DEC",
+          "tail": {
+            "kind": "number",
+            "value": "10"
+          }
+        }
+      },
+      "link": "checks",
+      "target": "01a26e38-1c76-74b6-b478-ba14282924d9"
+    }
+  ],
+  "id": "01a26f09-2b6c-70d0-88d5-03fa28102fd6",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The brief names what a claim replaced (issue #34); the document was read against the issue and the code",
+  "revision": "65b321d39805aae38367158b9badd07c31d8d93f",
+  "seen": "sha256:c3eb7b9739cbf9cf7ce2c34d2163be19202df6497beb641d4616e6244c60f5d1",
+  "seen_address": "438e6ae4d9fe1f2145219989695795678f96e67b",
+  "subject": "01a26e38-1c76-74b6-b478-ba1516dab6f1",
+  "v": 1,
+  "verb": "approve"
+}

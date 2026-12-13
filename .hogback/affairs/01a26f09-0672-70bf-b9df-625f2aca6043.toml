@@ -1,0 +1,13 @@
+id = "01a26f09-0672-70bf-b9df-625f2aca6043"
+at = "2026-12-13T10:53:12.178Z"
+on = "2026-12-13"
+about = [
+    "01a26e40-7e28-75fe-80ef-334aa678b9f5",
+    "01a26e40-7e34-7593-9ce2-52a2b98178e7",
+]
+refs = ["01a26e47-a8b2-7221-8dd2-8cfa4955b475"]
+body = "A newcomer who knew nothing of the project kept a ledger for a copy of another repository, from its history and its documents, with the help and the error messages alone. Every input file was accepted at the first attempt, and two commands failed. Reading the ledger back, the newcomer could say from the brief what held and could not say what had changed: a claim that replaced another looked like any other. The first trial and a review of the model had said the same. The brief now prints, under a claim, each claim it replaced and the reason."
+
+[[sources]]
+kind = "url"
+target = "https://github.com/ynishi/hogback/issues/34"

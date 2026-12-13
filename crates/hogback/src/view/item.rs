@@ -422,6 +422,23 @@ impl ClaimRow {
         format!("{}  v{}  {}  {headline}", self.id, self.version, self.state)
     }
 
+    /// `replaced id  title: reason`, for a claim named under the claim it was
+    /// retired into. The reason is cut to its first line.
+    pub fn replaced_line(&self) -> String {
+        let headline = match &self.title {
+            Some(title) => title.as_str(),
+            None => first_line(&self.body),
+        };
+        match &self.reason {
+            Some(reason) => format!(
+                "replaced {}  {headline} (because: {})",
+                self.id,
+                first_line(reason)
+            ),
+            None => format!("replaced {}  {headline}", self.id),
+        }
+    }
+
     /// The indented detail.
     pub(super) fn detail(&self, out: &mut Text, indent: usize) {
         out.line(indent, &format!("claim {}", self.id));

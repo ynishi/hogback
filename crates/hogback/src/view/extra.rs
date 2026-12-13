@@ -14,11 +14,19 @@ struct OpenView {
     within: Vec<PeriodRow>,
 }
 
+/// One claim of the brief, with the claims retired into it.
+#[derive(Debug, Serialize)]
+struct LineView {
+    #[serde(flatten)]
+    claim: ClaimRow,
+    replaced: Vec<ClaimRow>,
+}
+
 /// One section of the brief.
 #[derive(Debug, Serialize)]
 struct SectionView {
     title: String,
-    claims: Vec<ClaimRow>,
+    claims: Vec<LineView>,
     left_out: usize,
 }
 
@@ -53,9 +61,16 @@ impl BriefView {
             .map(|part| SectionView {
                 title: part.title().as_str().to_owned(),
                 claims: part
-                    .claims()
+                    .lines()
                     .iter()
-                    .map(|claim| ClaimRow::new(ledger, claim))
+                    .map(|line| LineView {
+                        claim: ClaimRow::new(ledger, line.claim()),
+                        replaced: line
+                            .replaced()
+                            .iter()
+                            .map(|old| ClaimRow::new(ledger, old))
+                            .collect(),
+                    })
                     .collect(),
                 left_out: part.left_out(),
             })
@@ -82,8 +97,11 @@ impl Render for BriefView {
         }
         for section in &self.sections {
             out.line(0, &format!("{}:", section.title));
-            for claim in &section.claims {
-                out.line(1, &claim.line());
+            for line in &section.claims {
+                out.line(1, &line.claim.line());
+                for old in &line.replaced {
+                    out.line(2, &old.replaced_line());
+                }
             }
             if section.left_out > 0 {
                 out.line(1, &format!("({} more not shown)", section.left_out));

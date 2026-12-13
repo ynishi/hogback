@@ -89,7 +89,7 @@ pub mod time;
 pub mod version;
 
 pub use affair::{Affair, AffairDraft, AffairError};
-pub use brief::{Brief, BriefPart, brief};
+pub use brief::{Brief, BriefLine, BriefPart, brief};
 pub use claim::{
     ChangeKind, Claim, ClaimError, ClaimState, Ground, Held, Retirement, check_grounds,
     check_replacement_acyclic, check_replacement_known,

@@ -1,0 +1,16 @@
+{
+  "actor": "Yutaka Nishimura",
+  "at": 1797159201501,
+  "expires": null,
+  "frame": [],
+  "id": "01a26f09-2b58-7487-a371-b4629914e668",
+  "kind": "decision",
+  "ran_by": "Claude (coding agent)",
+  "reason": "The brief names what a claim replaced (issue #34); the document was read against the issue and the code",
+  "revision": "65b321d39805aae38367158b9badd07c31d8d93f",
+  "seen": "sha256:231c565b3773b0c04945214db36b4836b5f6f2fb730e9b7e13cc6cce2a453c7b",
+  "seen_address": "1df7914bed92c653d912fb005ad8067ee14e9fb4",
+  "subject": "01a26e38-1c76-74b6-b478-ba12ebb77c39",
+  "v": 1,
+  "verb": "approve"
+}
